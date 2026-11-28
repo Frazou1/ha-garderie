@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.26.0
+- Correction : un parent qui ouvrait le premier de deux courriels voyait « Lien invalide ». Chaque envoi partait
+  parfois deux fois (double toucher), et un nouvel envoi annulait le lien précédent.
+  - Un double toucher n'envoie plus qu'un seul courriel (boutons désactivés après l'envoi, et envoi ignoré si le
+    même lien vient de partir il y a moins de 2 minutes).
+  - Renvoyer une fiche ou un contrat, copier un lien ou faire signer sur place n'annule plus les liens déjà envoyés :
+    le parent peut ouvrir n'importe lequel de ses courriels. Les liens ne servent plus une fois la signature faite.
+  - Page « Lien invalide » : explique quoi faire (déjà signé, ou demander un nouveau lien).
+
 ## 0.25.0
 - Onglet Aide : la feuille pour les parents (PDF) à afficher, imprimer ou transmettre. Elle se téléverse dans
   Réglages → Aide, comme la vidéo ; elle reste dans les données du module, jamais dans le dépôt.

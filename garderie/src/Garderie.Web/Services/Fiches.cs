@@ -265,7 +265,16 @@ public sealed class FichesService(GarderieDb db, GarderieOptions options, Docume
             throw new InvalidOperationException("Fiches de parents ou de périodes différents.");
         var parent = await db.Parents.AsNoTracking().FirstAsync(p => p.Id == parentId);
         if (parent.Courriel is null) throw new InvalidOperationException("Le parent n'a pas de courriel.");
-        foreach (var f in fiches) await AnnulerLiensAsync(f.Id);
+        // Double toucher / double envoi : un lien envoye il y a moins de 2 minutes suffit (pas de 2e courriel)
+        // Double tap / double submit: a link sent less than 2 minutes ago is enough (no 2nd email)
+        var ids = fiches.Select(f => f.Id).ToList();
+        var recent = DateTime.UtcNow.AddMinutes(-2);
+        if (await db.Liens.AnyAsync(l => !l.SurPlace && l.EnvoyeA == parent.Courriel && l.CreeLe > recent
+                && l.UtiliseLe == null && l.AnnuleLe == null && ids.All(id => l.Groupe.Any(g => g.FicheId == id))))
+            return parent.Courriel;
+        // Les liens deja envoyes restent valides : le parent peut ouvrir n'importe quel courriel recu.
+        // Ils deviennent inutiles des que les fiches sont signees (voir SignerParentAsync).
+        // Links already sent stay valid: the parent may open any email received; they lapse once the sheets are signed.
         var jeton = await CreerLienAsync(fiches, parent.Courriel, surPlace: false);
 
         var p = await db.Parametres.AsNoTracking().FirstOrDefaultAsync();

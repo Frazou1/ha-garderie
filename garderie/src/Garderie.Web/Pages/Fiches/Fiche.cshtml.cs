@@ -162,7 +162,6 @@ public class FicheModel(GarderieDb db, FichesService fiches, DocumentsService do
         if (!await ChargerAsync()) return NotFound();
         if (Etat != EtatFiche.SigneeRsge || Fiche is null) return Retour(erreur: "La fiche doit d'abord être signée par la RSGE.");
         if (!UrlPubliqueConfiguree) return Retour(erreur: "L'adresse publique n'est pas configurée dans le module : utilisez la signature sur place.");
-        await fiches.AnnulerLiensAsync(Fiche.Id);
         var jeton = await fiches.CreerLienAsync([Fiche], null, surPlace: false);
         journal.Noter("fiche.lien_cree", "Enfant", EnfantId, $"{Debut:yyyy-MM-dd}");
         await db.SaveChangesAsync();
@@ -175,7 +174,6 @@ public class FicheModel(GarderieDb db, FichesService fiches, DocumentsService do
     {
         if (!await ChargerAsync()) return NotFound();
         if (Etat != EtatFiche.SigneeRsge || Fiche is null) return Retour(erreur: "La fiche doit d'abord être signée par la RSGE.");
-        await fiches.AnnulerLiensAsync(Fiche.Id);
         var jeton = await fiches.CreerLienAsync([Fiche], null, surPlace: true);
         journal.Noter("fiche.sur_place", "Enfant", EnfantId, $"{Debut:yyyy-MM-dd}");
         await db.SaveChangesAsync();

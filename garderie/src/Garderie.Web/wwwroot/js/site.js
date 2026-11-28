@@ -13,6 +13,17 @@
         }
     });
 
+    // Un seul envoi par formulaire (double toucher = 2 courriels) : boutons desactives apres l'envoi
+    // One submission per form (double tap = 2 emails): buttons disabled after submitting
+    document.addEventListener("submit", function (e) {
+        var f = e.target;
+        if (!(f instanceof HTMLFormElement) || e.defaultPrevented || (f.method || "").toLowerCase() !== "post") return;
+        if (f.target === "_blank") return;
+        setTimeout(function () {
+            f.querySelectorAll("button[type=submit], button:not([type])").forEach(function (b) { b.disabled = true; });
+        }, 0);
+    });
+
     // Classe de couleur d'un code de presence (meme regle que Affichage.ClasseCode)
     // Colour class of an attendance code (same rule as Affichage.ClasseCode)
     function classeCode(v) {

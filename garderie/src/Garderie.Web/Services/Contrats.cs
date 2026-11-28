@@ -221,7 +221,14 @@ public sealed class ContratsService(GarderieDb db, GarderieOptions options, Docu
 
     public async Task<string> CreerLienAsync(Contrat c, ButLien but, string? envoyeA, bool surPlace)
     {
-        await AnnulerLiensAsync(c.Id);
+        // Les liens deja envoyes pour le meme but restent valides (le parent peut ouvrir n'importe quel courriel) ;
+        // ils ne servent plus des que le contrat change d'etat. Liens d'un autre but : annules.
+        // Links already sent for the same purpose stay valid; other-purpose links are cancelled.
+        await db.LiensContrats.Where(l => l.ContratId == c.Id && l.But != but && l.UtiliseLe == null && l.AnnuleLe == null)
+            .ExecuteUpdateAsync(x => x.SetProperty(l => l.AnnuleLe, DateTime.UtcNow));
+        if (envoyeA is not null && !surPlace && await db.LiensContrats.AnyAsync(l => l.ContratId == c.Id && l.But == but && !l.SurPlace
+                && l.EnvoyeA == envoyeA && l.CreeLe > DateTime.UtcNow.AddMinutes(-2) && l.UtiliseLe == null && l.AnnuleLe == null))
+            throw new EnvoiRecentException();
         var jeton = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
         db.LiensContrats.Add(new LienContrat
         {
@@ -429,3 +436,6 @@ public sealed class ContratsService(GarderieDb db, GarderieOptions options, Docu
         }
     }
 }
+
+/// <summary>Le meme lien vient d'etre envoye (double toucher) : pas de 2e courriel / Same link just sent (double tap).</summary>
+public sealed class EnvoiRecentException() : Exception("Lien déjà envoyé il y a moins de 2 minutes.");

@@ -71,6 +71,7 @@ public class ContratModel(GarderieDb db, ContratsService contrats, Courriels cou
             await journal.NoterMaintenantAsync(but == ButLien.Signature ? "contrat.lien_envoye" : "contrat.resiliation_envoyee", "Enfant", Contrat.EnfantId, a);
             return Retour($"Lien envoyé à {a}.");
         }
+        catch (EnvoiRecentException) { return Retour("Le lien vient déjà d'être envoyé : aucun 2e courriel."); }
         catch (InvalidOperationException ex) { return Retour(erreur: ex.Message); }
         catch (Exception ex) { return Retour(erreur: $"L'envoi du courriel a échoué ({ex.GetType().Name})."); }
     }

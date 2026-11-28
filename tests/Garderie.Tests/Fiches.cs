@@ -281,6 +281,26 @@ public class FichesParcoursTests(Appli appli) : IClassFixture<Appli>
     }
 
     [Fact]
+    public async Task RenvoiGardeLAncienLienEtDoubleEnvoiIgnore()
+    {
+        var id = Preparer("Renvoi");
+        var admin = Admin();
+        await PosterFiche(admin, id, "SignerRsge", new() { ["signature"] = ModeleTest.Png });
+        int Envois() => Directory.GetFiles(Courriels, "*.eml").Count(f => File.ReadAllText(f).Contains("Renvoi"));
+        var avant = Envois();
+        await PosterFiche(admin, id, "Envoyer");
+        await PosterFiche(admin, id, "Envoyer");   // double toucher : un seul courriel
+        Assert.Equal(avant + 1, Envois());
+        var premier = DernierLien("julie@exemple.test");
+
+        // Renvoi plus tard : nouveau courriel, et le premier lien marche encore
+        Db(db => db.Liens.Where(l => l.Fiche.EnfantId == id).ExecuteUpdate(s => s.SetProperty(l => l.CreeLe, DateTime.UtcNow.AddMinutes(-10))));
+        await PosterFiche(admin, id, "Envoyer");
+        Assert.Equal(avant + 2, Envois());
+        Assert.DoesNotContain("Lien invalide", await Parent().GetStringAsync($"/garderie/Public/Signer?j={premier}"));
+    }
+
+    [Fact]
     public async Task JetonInvalideOuExpire()
     {
         var id = Preparer("Expire");

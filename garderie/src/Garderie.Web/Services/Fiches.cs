@@ -24,7 +24,7 @@ public sealed class FichesService(GarderieDb db, GarderieOptions options, Docume
 {
     /// <summary>Periode de reference par defaut (semaines du 19 et du 26 octobre 2026) / Default reference period.</summary>
     public static readonly DateOnly AncreParDefaut = new(2026, 10, 19);
-    public static readonly TimeSpan DureeLien = TimeSpan.FromDays(7);
+    public static readonly TimeSpan DureeLien = TimeSpan.FromHours(72);
 
     // --- Periodes / Periods ---
 
@@ -289,7 +289,7 @@ public sealed class FichesService(GarderieDb db, GarderieOptions options, Docume
                 $"Bonjour {parent.Prenom},\n\n" +
                 $"{(plusieurs ? "Les fiches" : "La fiche")} d'assiduité de {prenoms} pour la période du {periode} " +
                 $"{(plusieurs ? "sont prêtes" : "est prête")}.\n" +
-                $"Vérifiez et signez ici (lien personnel, valide 7 jours, une seule utilisation" +
+                $"Vérifiez et signez ici (lien personnel, valide 72 heures, une seule utilisation" +
                 $"{(plusieurs ? ", une seule signature pour toutes les fiches" : "")}) :\n\n" +
                 $"{UrlLien(jeton)}\n\n" +
                 "Si un code vous semble inexact, utilisez « Signaler une erreur » sur la même page.\n\n" +

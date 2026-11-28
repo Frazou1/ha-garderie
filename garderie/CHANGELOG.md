@@ -8,6 +8,7 @@
   - Renvoyer une fiche ou un contrat, copier un lien ou faire signer sur place n'annule plus les liens déjà envoyés :
     le parent peut ouvrir n'importe lequel de ses courriels. Les liens ne servent plus une fois la signature faite.
   - Page « Lien invalide » : explique quoi faire (déjà signé, ou demander un nouveau lien).
+- Lien de signature d'une fiche d'assiduité : valide 72 heures (au lieu de 7 jours). Le contrat garde 14 jours.
 
 ## 0.25.0
 - Onglet Aide : la feuille pour les parents (PDF) à afficher, imprimer ou transmettre. Elle se téléverse dans

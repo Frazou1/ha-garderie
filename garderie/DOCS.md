@@ -9,7 +9,7 @@ Les données restent dans le dossier `/data` du module ; **aucune donnée d'enfa
 | Usage | Accès | Authentification |
 |---|---|---|
 | Administration (RSGE) | Menu latéral de HA → **Garderie** (Ingress) | Compte Home Assistant, limité à la liste « Utilisateurs HA autorisés » |
-| Pages des parents | `https://<votre-domaine>/garderie` via Nginx Proxy Manager → port 8099 | Lien unique par courriel (7 jours, une seule utilisation) |
+| Pages des parents | `https://<votre-domaine>/garderie` via Nginx Proxy Manager → port 8099 | Lien unique par courriel (fiche : 72 heures ; contrat : 14 jours ; une seule utilisation) |
 
 Le port public ne sert **que** les pages des parents : toute page d'administration y répond 404.
 

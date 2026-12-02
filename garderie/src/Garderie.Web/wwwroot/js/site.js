@@ -38,13 +38,14 @@
     // Reglages : un fichier deja televerse n'affiche pas « Aucun fichier choisi » ; bouton « Remplacer… » a la place
     // Settings: an already uploaded file shows a "Replace…" button instead of an empty file picker
     document.querySelectorAll("form[data-present=True], form[data-present=true]").forEach(function (f) {
-        f.hidden = true;
+        // « hidden » ne suffit pas : d-flex de Bootstrap impose display:flex !important / Bootstrap d-flex overrides hidden
+        f.style.setProperty("display", "none", "important");
         var b = document.createElement("button");
         b.type = "button";
         b.className = "btn btn-sm btn-outline-secondary";
         b.textContent = "Remplacer…";
         b.addEventListener("click", function () {
-            f.hidden = false;
+            f.style.removeProperty("display");
             b.remove();
             var input = f.querySelector("input[type=file]");
             if (input) input.click();

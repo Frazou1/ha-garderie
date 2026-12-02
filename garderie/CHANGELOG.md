@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.30.1
+- Réglages : le sélecteur « Aucun fichier choisi » est vraiment caché quand le fichier est déjà téléversé (il restait
+  affiché à côté de « Remplacer… »).
+
 ## 0.30.0
 - Réglages : un fichier déjà téléversé (RL-24, RL-24.S, FO-0310, FO-0647, FO-0646, logo, vidéo, feuille aux parents)
   affiche « Téléversé » et un bouton « Remplacer… », au lieu d'un sélecteur vide « Aucun fichier choisi » qui

@@ -213,4 +213,37 @@
             return new Promise(function (ok) { c.toBlob(ok, "image/jpeg", 0.85); });
         }).catch(function () { return null; }); // format non lu (ex. HEIC hors Safari) : envoi tel quel / sent as is
     }
+
+    // Session ingress de Home Assistant : elle expire quand l'onglet reste longtemps en arriere-plan,
+    // et un clic sur un onglet tombe alors sur « 401 Unauthorized ». Avant de changer de page, si la
+    // derniere verification date de plus de 2 minutes, on teste la session (HEAD sur ce fichier) et,
+    // si elle est expiree, on recharge Home Assistant au complet pour la renouveler.
+    // HA ingress session expires when the tab sits in the background; check it before navigating.
+    (function () {
+        var script = document.currentScript && document.currentScript.src;
+        if (!script || window.top === window || location.pathname.indexOf("/api/hassio_ingress/") !== 0) return;
+        var dernier = Date.now();
+        function sessionOk() {
+            if (Date.now() - dernier < 120000) return Promise.resolve(true);
+            return fetch(script, { method: "HEAD", cache: "no-store", credentials: "same-origin" })
+                .then(function (r) { dernier = Date.now(); return r.status !== 401 && r.status !== 403; })
+                .catch(function () { return true; });
+        }
+        function recharger(url) {
+            try { window.top.location.reload(); } catch (x) { location.href = url; }
+        }
+        document.addEventListener("click", function (e) {
+            var a = e.target instanceof Element ? e.target.closest("a[href]") : null;
+            if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            if (a.target && a.target !== "_self" || a.hasAttribute("download") || a.origin !== location.origin) return;
+            if (a.getAttribute("href").charAt(0) === "#") return;
+            if (Date.now() - dernier < 120000) return;   // verification recente : navigation normale
+            e.preventDefault();
+            sessionOk().then(function (ok) { if (ok) location.href = a.href; else recharger(a.href); });
+        });
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState !== "visible") return;
+            sessionOk().then(function (ok) { if (!ok) recharger(location.href); });
+        });
+    })();
 })();

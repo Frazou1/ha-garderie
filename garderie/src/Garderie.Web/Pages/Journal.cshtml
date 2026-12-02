@@ -2,12 +2,36 @@
 @model JournalModel
 @{
     ViewData["Title"] = "Journal";
+    var colonnes = new[] { ("date", "Date"), ("utilisateur", "Utilisateur"), ("ip", "IP"), ("action", "Action"), ("sur", "Sur") };
 }
-<h1 class="h3 mb-3">Journal des accès</h1>
+<div class="entete-page">
+    <div>
+        <h1 class="titre-page">Journal des accès</h1>
+        <p class="sous-titre">@Model.Total entrée(s)@(string.IsNullOrWhiteSpace(Model.Q) ? "" : $" pour « {Model.Q} »") · page @Model.NumPage de @Model.NbPages</p>
+    </div>
+</div>
+
+<form method="get" class="d-flex flex-wrap gap-2 mb-3" role="search">
+    <input type="search" name="q" value="@Model.Q" class="form-control w-auto flex-grow-1" placeholder="Rechercher : action, détail, enfant, utilisateur, IP…" aria-label="Rechercher dans le journal" />
+    <input type="hidden" name="tri" value="@Model.Tri" />
+    <input type="hidden" name="sens" value="@Model.Sens" />
+    <button type="submit" class="btn btn-doux">Rechercher</button>
+    @if (!string.IsNullOrWhiteSpace(Model.Q))
+    {
+        <a class="btn btn-outline-secondary" asp-page="/Journal">Effacer</a>
+    }
+</form>
+
 <div class="table-responsive">
-    <table class="table table-sm table-striped small">
+    <table class="table table-sm table-striped small journal">
         <thead>
-            <tr><th>Date</th><th>Utilisateur</th><th>IP</th><th>Action</th><th>Sur</th><th>Détails</th></tr>
+            <tr>
+                @foreach (var (cle, titre) in colonnes)
+                {
+                    <th><a class="tri" asp-page="/Journal" asp-all-route-data="@ToDict(Model.RouteTri(cle))">@titre@Model.Fleche(cle)</a></th>
+                }
+                <th>Détails</th>
+            </tr>
         </thead>
         <tbody>
             @foreach (var j in Model.Entrees)
@@ -30,6 +54,34 @@
                     <td>@j.Details</td>
                 </tr>
             }
+            @if (Model.Entrees.Count == 0)
+            {
+                <tr><td colspan="6" class="text-muted">Aucune entrée.</td></tr>
+            }
         </tbody>
     </table>
 </div>
+
+@if (Model.NbPages > 1)
+{
+    <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Pages du journal">
+        @if (Model.NumPage > 1)
+        {
+            <a class="btn btn-sm btn-doux" asp-page="/Journal" asp-all-route-data="@ToDict(Model.RoutePage(1))">« Première</a>
+            <a class="btn btn-sm btn-doux" asp-page="/Journal" asp-all-route-data="@ToDict(Model.RoutePage(Model.NumPage - 1))">‹ Précédente</a>
+        }
+        <span class="small text-muted mx-2">Page @Model.NumPage de @Model.NbPages</span>
+        @if (Model.NumPage < Model.NbPages)
+        {
+            <a class="btn btn-sm btn-doux" asp-page="/Journal" asp-all-route-data="@ToDict(Model.RoutePage(Model.NumPage + 1))">Suivante ›</a>
+            <a class="btn btn-sm btn-doux" asp-page="/Journal" asp-all-route-data="@ToDict(Model.RoutePage(Model.NbPages))">Dernière »</a>
+        }
+    </nav>
+}
+
+@functions {
+    // Valeurs d'adresse non vides / Non-empty route values
+    private static Dictionary<string, string> ToDict(object o) =>
+        o.GetType().GetProperties().Select(p => (p.Name, Valeur: p.GetValue(o)?.ToString()))
+            .Where(x => !string.IsNullOrEmpty(x.Valeur)).ToDictionary(x => x.Name, x => x.Valeur!);
+}

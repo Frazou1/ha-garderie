@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.0
+- Journal : recherche (action, détail, enfant, utilisateur, IP), tri en cliquant sur l'en-tête des colonnes, 25 entrées
+  par page avec navigation entre les pages.
+- Onglets du haut : si la session de Home Assistant a expiré (appli restée en arrière-plan), un clic recharge
+  Home Assistant au lieu d'afficher « 401 Unauthorized ». Les 9 onglets tiennent sur une ligne à largeur moyenne.
+
 ## 0.30.1
 - Réglages : le sélecteur « Aucun fichier choisi » est vraiment caché quand le fichier est déjà téléversé (il restait
   affiché à côté de « Remplacer… »).

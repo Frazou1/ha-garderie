@@ -53,8 +53,8 @@ h1, h2, h3, .h3, .h4, .h5 { font-weight: 700; letter-spacing: -.01em; }
 }
 .marque { display: flex; align-items: center; gap: .55rem; font-weight: 800; font-size: 1.1rem; color: var(--encre); text-decoration: none; }
 .marque-icone { width: 2.1rem; height: 2.1rem; padding: .35rem; border-radius: 50%; background: var(--corail-pale); fill: none; stroke: var(--corail-fonce); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.nav-haut { display: none; gap: .25rem; margin-left: auto; }
-.nav-haut a { padding: .45rem .9rem; border-radius: 999px; color: var(--encre-douce); text-decoration: none; font-weight: 600; }
+.nav-haut { display: none; gap: .25rem; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav-haut a { flex: none; white-space: nowrap; padding: .45rem .9rem; border-radius: 999px; color: var(--encre-douce); text-decoration: none; font-weight: 600; }
 .nav-haut a:hover { background: var(--gris-pale); color: var(--encre); }
 .nav-haut a.actif { background: var(--corail); color: #fff; }
 .utilisateur { display: none; font-size: .85rem; color: var(--encre-douce); }
@@ -78,6 +78,12 @@ h1, h2, h3, .h3, .h4, .h5 { font-weight: 700; letter-spacing: -.01em; }
     .utilisateur { display: inline; }
     .onglets-bas { display: none; }
     .contenu { padding: 1.5rem 1.5rem 3rem; }
+}
+/* Largeur moyenne (HA avec sa barre laterale) : 9 onglets doivent tenir sans se chevaucher */
+/* Medium width: keep the 9 tabs on one line */
+@media (min-width: 768px) and (max-width: 1399.98px) {
+    .marque span, .utilisateur { display: none; }
+    .nav-haut a { padding: .4rem .6rem; font-size: .92rem; }
 }
 
 /* --- Messages --- */
@@ -272,3 +278,7 @@ span.code.verrou { min-height: 2.5rem; opacity: .85; }
 .doc-ajout { border-top: 1px solid rgba(0,0,0,.06); padding: .7rem 1rem; }
 .doc-ajout > summary { cursor: pointer; font-weight: 600; color: #e88068; }
 .doc-ajout[open] > summary { margin-bottom: .6rem; }
+
+/* Journal : en-tetes triables / sortable headers */
+.journal th a.tri { color: inherit; text-decoration: none; white-space: nowrap; }
+.journal th a.tri:hover { text-decoration: underline; }

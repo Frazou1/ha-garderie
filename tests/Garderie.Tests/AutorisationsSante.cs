@@ -108,6 +108,15 @@ public class AutorisationsSanteTests(Appli appli) : IClassFixture<Appli>
             Assert.True(Db(db => db.Documents.Any(d => d.EnfantId == id && d.Type == TypeDocument.Autorisation)));
             if (Environment.GetEnvironmentVariable("GARDERIE_PDF_DIR") is { } sortie)
                 File.WriteAllBytes(Path.Combine(sortie, "fo0647_test.pdf"), await pdf.Content.ReadAsByteArrayAsync());
+
+            // Insectifuge signe sur place / Repellent signed on site
+            await Poster(admin, dossier, $"{dossier}?handler=AutorisationEnvoyer", new() { ["type"] = "Insectifuge", ["but"] = "Signature" });
+            var page3 = $"/garderie/Public/Autorisation?j={DernierLien("julie.auto@exemple.test")}";
+            await Poster(parent, page3, page3, new() { ["marque"] = "OFF! Enfants", ["nom"] = "Julie Auto", ["signature"] = ModeleTest.Png, ["atteste"] = "true" });
+            var pdf2 = await admin.GetAsync($"{dossier}?handler=AutorisationPdf&type=Insectifuge");
+            Assert.Equal("application/pdf", pdf2.Content.Headers.ContentType?.MediaType);
+            if (Environment.GetEnvironmentVariable("GARDERIE_PDF_DIR") is { } sortie2)
+                File.WriteAllBytes(Path.Combine(sortie2, "fo0646_test.pdf"), await pdf2.Content.ReadAsByteArrayAsync());
         }
     }
 }

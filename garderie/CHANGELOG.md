@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.32.0
+- Navigation simplifiée en 4 onglets : Quotidien (Présences, Fiches d'assiduité), Enfants, Administration (Contrats,
+  Relevés 24, Fermetures) et Plus (Aide, Journal, Réglages). Les pages du groupe s'affichent en sous-onglets.
+- Dossier d'un enfant : barre de sections collée en haut (Identité, Contrat, Parents, Contacts, Horaire, Santé,
+  Autorisations, Registre, Documents) pour sauter directement à la bonne section.
+- Fiches d'assiduité : « Envoyer au bureau coordonnateur » envoie en pièces jointes les PDF des fiches signées par les
+  parents, avec un message modifiable. L'adresse est gardée pour la prochaine fois; la date du dernier envoi est affichée.
+
 ## 0.31.0
 - Journal : recherche (action, détail, enfant, utilisateur, IP), tri en cliquant sur l'en-tête des colonnes, 25 entrées
   par page avec navigation entre les pages.

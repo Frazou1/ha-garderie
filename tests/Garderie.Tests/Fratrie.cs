@@ -129,6 +129,26 @@ public class FratrieTests(Appli appli) : IClassFixture<Appli>
         // « Envoyer aux parents » ne renvoie plus rien a Julie / Nothing more to send to Julie
         html = await admin.GetStringAsync(page);
         Assert.DoesNotContain("handler=EnvoyerTout", html);    // Zoe a deja un lien actif / Zoe already has an active link
+
+        // Envoi au bureau coordonnateur : les 2 fiches signees en PDF, adresse memorisee / Send to the BC
+        Assert.Contains("Envoyer au bureau coordonnateur", System.Net.WebUtility.HtmlDecode(html));
+        await admin.PostAsync(page + "&handler=EnvoyerBc", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = Jeton(html), ["courriel"] = "bc@exemple.test", ["message"] = "Bonjour BC, voici les fiches.",
+        }));
+        var aBc = Courriels().Single(t => t.Contains("\nTo: bc@exemple.test"));
+        Assert.Equal(2, Regex.Matches(aBc, "Content-Type: application/pdf").Count);
+        Assert.Contains("Bonjour BC", aBc);
+        Assert.Equal("bc@exemple.test", Db(db => db.Parametres.Single().CourrielBureauCoordonnateur));
+        html = System.Net.WebUtility.HtmlDecode(await admin.GetStringAsync(page));
+        Assert.Contains("Déjà envoyé le", html);
+        Assert.Contains("value=\"bc@exemple.test\"", html);
+        // Double clic : pas de 2e courriel / Double click: no second email
+        await admin.PostAsync(page + "&handler=EnvoyerBc", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = Jeton(html), ["courriel"] = "bc@exemple.test",
+        }));
+        Assert.Single(Courriels(), t => t.Contains("\nTo: bc@exemple.test"));
     }
 
     [Fact]

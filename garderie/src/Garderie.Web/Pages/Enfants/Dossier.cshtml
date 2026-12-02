@@ -74,9 +74,14 @@
     </div>
 }
 
+<nav class="sections-dossier" aria-label="Sections du dossier">
+    <a href="#identite">Identité</a><a href="#contrat">Contrat</a><a href="#parents">Parents</a><a href="#contacts">Contacts</a>
+    <a href="#horaire">Horaire</a><a href="#sante">Santé</a><a href="#autorisations">Autorisations</a><a href="#registre">Registre</a><a href="#documents">Documents</a>
+</nav>
+
 <div class="row g-3 @(Model.Archive ? "archive" : "")">
     <!-- Identite / Identity -->
-    <section class="col-lg-6">
+    <section id="identite" class="col-lg-6">
         <div class="card h-100">
             <div class="card-header">Identité</div>
             <div class="card-body">
@@ -98,7 +103,7 @@
     </section>
 
     <!-- Contrat / Contract -->
-    <section class="col-lg-6">
+    <section id="contrat" class="col-lg-6">
         <div class="card h-100">
             <div class="card-header d-flex align-items-center">
                 <span class="me-auto">Contrat (entente de service)</span>
@@ -124,7 +129,7 @@
     </section>
 
     <!-- Parents -->
-    <section class="col-lg-6">
+    <section id="parents" class="col-lg-6">
         <div class="card h-100">
             <div class="card-header d-flex align-items-center">
                 <span class="me-auto">Parents / responsables</span>
@@ -175,7 +180,7 @@
     </section>
 
     <!-- Contacts -->
-    <section class="col-lg-6">
+    <section id="contacts" class="col-lg-6">
         <div class="card h-100">
             <div class="card-header">Personnes autorisées et contacts d'urgence</div>
             <ul class="list-group list-group-flush">
@@ -225,7 +230,7 @@
     </section>
 
     <!-- Horaire / Schedule -->
-    <section class="col-lg-6">
+    <section id="horaire" class="col-lg-6">
         <div class="card h-100">
             <div class="card-header d-flex align-items-center">
                 <span class="me-auto">Horaire prévu</span>
@@ -255,7 +260,7 @@
     </section>
 
     <!-- Sante / Health -->
-    <section class="col-12">
+    <section id="sante" class="col-12">
         <div class="card">
             <div class="card-header">Santé</div>
             <div class="card-body">
@@ -530,7 +535,7 @@
     </section>
 
     <!-- Documents : liste simple (nom, type et date), actions dans le menu « ⋯ » / Simple list, actions in a menu -->
-    <section class="col-12">
+    <section id="documents" class="col-12">
         <div class="card">
             <div class="card-header">Documents</div>
             <ul class="liste-docs">

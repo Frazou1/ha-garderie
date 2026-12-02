@@ -28,6 +28,12 @@ public class IndexModel(GarderieDb db, FichesService fiches, Courriels courriels
     public int PretesASigner => Situations.Count(s => s.PreteASigner);
     /// <summary>Fiches signees par la RSGE sans lien en cours / RSGE-signed sheets with no active link.</summary>
     public int AEnvoyer => Situations.Count(s => s.Etat == EtatFiche.SigneeRsge && !s.LienActif);
+    /// <summary>Fiches signees par le parent (completes) / Sheets fully signed.</summary>
+    public int Completes => Situations.Count(s => s.Etat == EtatFiche.SigneeParent);
+    public string? CourrielBc { get; private set; }
+    public string MessageBcParDefaut { get; private set; } = "";
+    /// <summary>Dernier envoi au BC pour cette periode / Last send to the BC for this period.</summary>
+    public JournalAcces? DernierEnvoiBc { get; private set; }
 
     private async Task ChargerAsync()
     {
@@ -38,6 +44,13 @@ public class IndexModel(GarderieDb db, FichesService fiches, Courriels courriels
         PapierJusquau = await fiches.PapierJusquauAsync();
         Papier = PapierJusquau is { } p && Fin <= p;
         Situations = Papier ? new() : await fiches.PeriodeAsync(Debut);
+        var prm = await db.Parametres.AsNoTracking().FirstOrDefaultAsync();
+        CourrielBc = prm?.CourrielBureauCoordonnateur;
+        MessageBcParDefaut = $"Bonjour,\n\nVoici les fiches d'assiduité signées pour la période du {Affichage.Periode(Debut, Fin)}.\n\n"
+            + $"Merci,\n{prm?.NomRsge ?? ""}\n{prm?.NomGarderie ?? ""}".TrimEnd();
+        var cle = $"{Debut:yyyy-MM-dd}";
+        DernierEnvoiBc = await db.Journal.AsNoTracking().Where(j => j.Action == "fiches.envoi_bc" && j.Details != null && j.Details.StartsWith(cle))
+            .OrderByDescending(j => j.Id).FirstOrDefaultAsync();
     }
 
     private IActionResult Retour(string? message, string? erreur = null)
@@ -106,5 +119,47 @@ public class IndexModel(GarderieDb db, FichesService fiches, Courriels courriels
         await db.SaveChangesAsync();
         return Retour(envoyes.Count > 0 ? $"{envoyes.Count} courriel(s) envoyé(s) : {string.Join(" ; ", envoyes)}." : null,
             erreurs.Count > 0 ? string.Join(" ", erreurs) : null);
+    }
+
+    /// <summary>
+    /// Envoie au bureau coordonnateur toutes les fiches signees par les parents de la periode, en PDF joints.
+    /// L'adresse est memorisee pour les prochaines fois.
+    /// Sends all parent-signed sheets of the period to the coordinating office as PDF attachments.
+    /// </summary>
+    public async Task<IActionResult> OnPostEnvoyerBcAsync(string? courriel, string? message)
+    {
+        await ChargerAsync();
+        courriel = courriel?.Trim();
+        if (string.IsNullOrEmpty(courriel) || !System.Net.Mail.MailAddress.TryCreate(courriel, out _))
+            return Retour(null, "Inscrivez une adresse courriel valide pour le bureau coordonnateur.");
+        if (!courriels.EstConfigure) return Retour(null, "Le courriel n'est pas configuré dans le module.");
+        var ids = Situations.Where(s => s.Etat == EtatFiche.SigneeParent).Select(s => s.Fiche!.Id).ToList();
+        if (ids.Count == 0) return Retour(null, "Aucune fiche signée par les parents pour cette période.");
+        if (DernierEnvoiBc is { } d && DateTime.UtcNow - d.Horodatage < TimeSpan.FromMinutes(2))
+            return Retour(null, "Ces fiches viennent d'être envoyées au bureau coordonnateur.");
+
+        var p = await db.Parametres.FirstOrDefaultAsync();
+        if (p is null) { p = new Parametres(); db.Parametres.Add(p); }
+        p.CourrielBureauCoordonnateur = courriel.Length > 200 ? courriel[..200] : courriel;
+
+        var liste = await db.Fiches.Include(f => f.Enfant).Where(f => ids.Contains(f.Id)).ToListAsync();
+        var pieces = new List<(string, byte[])>();
+        foreach (var f in liste.OrderBy(f => f.Enfant.Prenom))
+            pieces.Add((FichesService.NomPdf(f, f.Enfant), await fiches.GenererPdfAsync(f)));
+        var texte = string.IsNullOrWhiteSpace(message) ? MessageBcParDefaut : message.Trim();
+        if (texte.Length > 4000) texte = texte[..4000];
+        try
+        {
+            await courriels.EnvoyerAsync(courriel, $"Fiches d'assiduité – {Affichage.Periode(Debut, Fin)} – {p.NomGarderie ?? "Garderie"}", texte, pieces);
+        }
+        catch (Exception ex)
+        {
+            return Retour(null, $"Envoi impossible ({ex.GetType().Name}). Vérifiez le courriel dans Réglages.");
+        }
+        journal.Noter("fiches.envoi_bc", null, null, $"{Debut:yyyy-MM-dd} → {courriel} ({pieces.Count} fiche(s))");
+        await db.SaveChangesAsync();
+        var manque = Situations.Count - pieces.Count;
+        return Retour($"{pieces.Count} fiche(s) envoyée(s) au bureau coordonnateur ({courriel})."
+            + (manque > 0 ? $" {manque} fiche(s) pas encore signée(s) par les parents n'étaient pas jointes." : ""));
     }
 }

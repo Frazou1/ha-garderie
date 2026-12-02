@@ -320,6 +320,8 @@ public class Parametres
     [MaxLength(30)] public string? Telephone { get; set; }
     [MaxLength(200)] public string? CourrielRsge { get; set; }
     [MaxLength(200)] public string? NomBureauCoordonnateur { get; set; }
+    /// <summary>Courriel du bureau coordonnateur pour l'envoi des fiches d'assiduite / BC email for sending the sheets.</summary>
+    [MaxLength(200)] public string? CourrielBureauCoordonnateur { get; set; }
     /// <summary>Groupe Facebook des parents (lien https) / Parents' Facebook group (https link).</summary>
     [MaxLength(300)] public string? LienFacebook { get; set; }
     public TimeOnly? HeureOuverture { get; set; }

@@ -93,4 +93,37 @@ else
             </section>
         }
     </form>
+
+    @if (Model.Completes > 0)
+    {
+        var toutes = Model.Completes == Model.Situations.Count;
+        <section class="carte mt-3" id="bureau-coordonnateur">
+            <h2 class="h5">Envoyer au bureau coordonnateur</h2>
+            <p class="small mb-2">
+                @if (toutes)
+                {
+                    <span class="badge text-bg-success">Toutes reçues</span> @:Les @Model.Completes fiches de la période sont signées par les parents.
+                }
+                else
+                {
+                    <span class="badge text-bg-warning">@Model.Completes sur @Model.Situations.Count</span> @:Seules les fiches signées par les parents seront jointes.
+                }
+            </p>
+            @if (Model.DernierEnvoiBc is { } d)
+            {
+                <p class="small text-muted mb-2">Déjà envoyé le @Affichage.Horodatage(d.Horodatage) : @d.Details</p>
+            }
+            <form method="post" asp-page-handler="EnvoyerBc" asp-route-periode="@Model.Debut.ToString("yyyy-MM-dd")" class="confirmer"
+                  data-confirmer="Envoyer @Model.Completes fiche(s) en PDF au bureau coordonnateur ?">
+                <label class="form-label" for="bc-courriel">Courriel du bureau coordonnateur</label>
+                <input class="form-control mb-2" type="email" id="bc-courriel" name="courriel" value="@Model.CourrielBc" maxlength="200" required autocomplete="email" />
+                <label class="form-label" for="bc-message">Message</label>
+                <textarea class="form-control mb-2" id="bc-message" name="message" rows="5" maxlength="4000">@Model.MessageBcParDefaut</textarea>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="small text-muted">@Model.Completes PDF joint(s). L'adresse est gardée pour la prochaine fois.</span>
+                    <button type="submit" class="btn btn-primary ms-auto">Envoyer les fiches</button>
+                </div>
+            </form>
+        </section>
+    }
 }

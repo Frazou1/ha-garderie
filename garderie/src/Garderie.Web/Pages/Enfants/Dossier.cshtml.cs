@@ -64,6 +64,8 @@ public class DossierModel(GarderieDb db, Chiffreur chiffreur, Journal journal, D
             .Include(x => x.Contacts)
             .Include(x => x.Allergies)
             .Include(x => x.Medicaments)
+            .Include(x => x.MedicamentsDonnes)
+            .Include(x => x.Incidents)
             .Include(x => x.Horaires)
             .Include(x => x.Documents)
             .FirstOrDefaultAsync(x => x.Id == Id);
@@ -239,6 +241,122 @@ public class DossierModel(GarderieDb db, Chiffreur chiffreur, Journal journal, D
         return await RetourAsync("Médicament retiré.");
     }
 
+    // --- Registre : medicaments donnes et incidents / Register: medication given and incidents ---
+
+    /// <summary>Nom de la RSGE (Reglages), propose comme personne responsable / RSGE name, default signer.</summary>
+    public async Task<string> NomRsgeAsync() => (await db.Parametres.AsNoTracking().FirstOrDefaultAsync())?.NomRsge ?? "";
+
+    public async Task<IActionResult> OnPostDoseAsync(string? medicament, string? dose, DateTime? quand, string? par, string? remarque, string? signature)
+    {
+        if (!await EnfantExisteAsync()) return NotFound();
+        var png = FichesService.LireSignature(signature);
+        string? T(string? v, int max) => string.IsNullOrWhiteSpace(v) ? null : v.Trim()[..Math.Min(max, v.Trim().Length)];
+        if (T(medicament, 200) is not { } m || T(dose, 100) is not { } d || quand is null || T(par, 200) is not { } p || png is null)
+        {
+            TempData["Erreur"] = "Inscrivez le médicament, la dose, la date et l'heure, le nom, et signez.";
+            return RedirectToPage(null, null, new { id = Id }, "registre");
+        }
+        db.MedicamentsDonnes.Add(new MedicamentDonne
+        {
+            EnfantId = Id, Medicament = m, Dose = d, DonneLe = Temps.VersUtc(quand.Value), Par = p, Remarque = T(remarque, 300),
+            SignatureFichier = await documents.EnregistrerOctetsAsync(png), CreeLe = DateTime.UtcNow,
+        });
+        journal.Noter("medicament.donne", "Enfant", Id, $"{m} · {d} · {quand:yyyy-MM-dd HH:mm}");
+        await db.SaveChangesAsync();
+        TempData["Message"] = "Dose inscrite à la fiche d'administration.";
+        return RedirectToPage(null, null, new { id = Id }, "registre");
+    }
+
+    public async Task<IActionResult> OnPostSupprimerDoseAsync(int doseId)
+    {
+        var d = await db.MedicamentsDonnes.FirstOrDefaultAsync(x => x.Id == doseId && x.EnfantId == Id);
+        if (d is null) return NotFound();
+        db.MedicamentsDonnes.Remove(d);
+        journal.Noter("medicament.donne_supprime", "Enfant", Id, $"{d.Medicament} · {Temps.VersLocal(d.DonneLe):yyyy-MM-dd HH:mm}");
+        await db.SaveChangesAsync();
+        documents.SupprimerFichier(d.SignatureFichier);
+        TempData["Message"] = "Ligne retirée de la fiche d'administration.";
+        return RedirectToPage(null, null, new { id = Id }, "registre");
+    }
+
+    public async Task<IActionResult> OnPostIncidentAsync(DateTime? quand, TypeIncident type, string? description, string? soins, string? temoins,
+        DateTime? aviseLe, string? aviseComment)
+    {
+        if (!await EnfantExisteAsync()) return NotFound();
+        string? T(string? v, int max) => string.IsNullOrWhiteSpace(v) ? null : v.Trim()[..Math.Min(max, v.Trim().Length)];
+        if (quand is null || T(description, 2000) is not { } desc)
+        {
+            TempData["Erreur"] = "Inscrivez la date, l'heure et ce qui s'est passé.";
+            return RedirectToPage(null, null, new { id = Id }, "registre");
+        }
+        db.Incidents.Add(new Incident
+        {
+            EnfantId = Id, SurvenuLe = Temps.VersUtc(quand.Value), Type = Enum.IsDefined(type) ? type : TypeIncident.Autre, Description = desc,
+            Soins = T(soins, 1000), Temoins = T(temoins, 200), ParentAviseLe = aviseLe is { } a ? Temps.VersUtc(a) : null,
+            ParentAviseComment = T(aviseComment, 200), Par = User.Identity?.Name ?? "", CreeLe = DateTime.UtcNow,
+        });
+        journal.Noter("incident.ajouter", "Enfant", Id, $"{type} · {quand:yyyy-MM-dd HH:mm}");
+        await db.SaveChangesAsync();
+        TempData["Message"] = "Incident inscrit.";
+        return RedirectToPage(null, null, new { id = Id }, "registre");
+    }
+
+    /// <summary>Inscrit (ou corrige) le moment ou le parent a ete avise / Records when the parent was notified.</summary>
+    public async Task<IActionResult> OnPostIncidentAviseAsync(int incidentId, DateTime? aviseLe, string? aviseComment)
+    {
+        var i = await db.Incidents.FirstOrDefaultAsync(x => x.Id == incidentId && x.EnfantId == Id);
+        if (i is null) return NotFound();
+        i.ParentAviseLe = aviseLe is { } a ? Temps.VersUtc(a) : null;
+        i.ParentAviseComment = string.IsNullOrWhiteSpace(aviseComment) ? null : aviseComment.Trim()[..Math.Min(200, aviseComment.Trim().Length)];
+        journal.Noter("incident.parent_avise", "Enfant", Id, $"{Temps.VersLocal(i.SurvenuLe):yyyy-MM-dd HH:mm}");
+        await db.SaveChangesAsync();
+        TempData["Message"] = "Avis au parent inscrit.";
+        return RedirectToPage(null, null, new { id = Id }, "registre");
+    }
+
+    public async Task<IActionResult> OnPostSupprimerIncidentAsync(int incidentId)
+    {
+        var i = await db.Incidents.FirstOrDefaultAsync(x => x.Id == incidentId && x.EnfantId == Id);
+        if (i is null) return NotFound();
+        db.Incidents.Remove(i);
+        journal.Noter("incident.supprimer", "Enfant", Id, $"{i.Type} · {Temps.VersLocal(i.SurvenuLe):yyyy-MM-dd HH:mm}");
+        await db.SaveChangesAsync();
+        TempData["Message"] = "Incident retiré.";
+        return RedirectToPage(null, null, new { id = Id }, "registre");
+    }
+
+    private async Task<(string Prestataire, string? Parent, Enfant Enfant)> EnteteRegistreAsync()
+    {
+        var e = await db.Enfants.AsNoTracking().Include(x => x.Parents).ThenInclude(p => p.Parent).FirstAsync(x => x.Id == Id);
+        var p = await db.Parametres.AsNoTracking().FirstOrDefaultAsync();
+        var parent = e.Parents.OrderByDescending(x => x.EstPayeur).ThenBy(x => x.Ordre).FirstOrDefault()?.Parent.NomComplet;
+        return (p?.NomRsge ?? p?.NomGarderie ?? "", parent, e);
+    }
+
+    /// <summary>Fiche d'administration des medicaments (PDF, modele du ministere) / Ministry administration sheet.</summary>
+    public async Task<IActionResult> OnGetFicheAdministrationAsync()
+    {
+        if (!await EnfantExisteAsync()) return NotFound();
+        var (prest, parent, e) = await EnteteRegistreAsync();
+        var lignes = new List<LigneAdministration>();
+        foreach (var d in await db.MedicamentsDonnes.AsNoTracking().Where(x => x.EnfantId == Id).OrderBy(x => x.DonneLe).ToListAsync())
+            lignes.Add(new LigneAdministration(d.Medicament, d.Dose, Temps.VersLocal(d.DonneLe), d.Par, await documents.LireFichierAsync(d.SignatureFichier)));
+        await journal.NoterMaintenantAsync("medicament.fiche_pdf", "Enfant", Id);
+        return this.Fichier(RegistrePdf.FicheAdministration(prest, parent, e.NomComplet, lignes), "application/pdf",
+            $"Fiche d'administration des médicaments - {e.NomComplet}.pdf", true);
+    }
+
+    /// <summary>Registre des incidents (PDF) / Incident register (PDF).</summary>
+    public async Task<IActionResult> OnGetRegistreIncidentsAsync()
+    {
+        if (!await EnfantExisteAsync()) return NotFound();
+        var (prest, parent, e) = await EnteteRegistreAsync();
+        var liste = await db.Incidents.AsNoTracking().Where(x => x.EnfantId == Id).OrderBy(x => x.SurvenuLe).ToListAsync();
+        await journal.NoterMaintenantAsync("incident.registre_pdf", "Enfant", Id);
+        return this.Fichier(RegistrePdf.Incidents(prest, parent, e.NomComplet, liste), "application/pdf",
+            $"Registre des incidents - {e.NomComplet}.pdf", true);
+    }
+
     // --- Parents ---
     public async Task<IActionResult> OnPostRetirerParentAsync(int parentId)
     {
@@ -319,6 +437,7 @@ public class DossierModel(GarderieDb db, Chiffreur chiffreur, Journal journal, D
         // Signatures des fiches (les fiches et liens partent en cascade) / Sheet signatures (sheets cascade)
         foreach (var f in await db.Fiches.Where(f => f.EnfantId == Id).Select(f => new { f.SignatureRsgeFichier, f.SignatureParentFichier }).ToListAsync())
             photos.AddRange([f.SignatureRsgeFichier, f.SignatureParentFichier]);
+        photos.AddRange(await db.MedicamentsDonnes.Where(x => x.EnfantId == Id).Select(x => x.SignatureFichier).ToListAsync());
         foreach (var c in await db.Contrats.Where(c => c.EnfantId == Id).Select(c => new { c.SignatureParentFichier, c.SignatureRsgeFichier, c.SignatureResiliationFichier }).ToListAsync())
             photos.AddRange([c.SignatureParentFichier, c.SignatureRsgeFichier, c.SignatureResiliationFichier]);
         await using var tx = await db.Database.BeginTransactionAsync();

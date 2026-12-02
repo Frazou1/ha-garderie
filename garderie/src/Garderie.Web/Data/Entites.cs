@@ -46,6 +46,8 @@ public class Enfant
     public List<Contact> Contacts { get; set; } = new();
     public List<Allergie> Allergies { get; set; } = new();
     public List<MedicamentAutorise> Medicaments { get; set; } = new();
+    public List<MedicamentDonne> MedicamentsDonnes { get; set; } = new();
+    public List<Incident> Incidents { get; set; } = new();
     public List<HoraireType> Horaires { get; set; } = new();
     public List<Document> Documents { get; set; } = new();
 
@@ -131,6 +133,53 @@ public class MedicamentAutorise
     public DateOnly? DateDebut { get; set; }
     public DateOnly? DateFin { get; set; }
     public int? DocumentId { get; set; }
+}
+
+/// <summary>
+/// Une dose donnee a l'enfant (fiche d'administration des medicaments du ministere de la Famille) : medicament,
+/// dose, date et heure, nom et signature de la personne qui l'a donnee.
+/// One dose given (Ministry medication administration sheet).
+/// </summary>
+public class MedicamentDonne
+{
+    public int Id { get; set; }
+    public int EnfantId { get; set; }
+    [MaxLength(200)] public string Medicament { get; set; } = "";
+    [MaxLength(100)] public string Dose { get; set; } = "";
+    /// <summary>Date et heure de l'administration (UTC) / Administration time (UTC).</summary>
+    public DateTime DonneLe { get; set; }
+    [MaxLength(200)] public string Par { get; set; } = "";
+    /// <summary>Signature (PNG chiffre) / Encrypted signature PNG.</summary>
+    [MaxLength(64)] public string? SignatureFichier { get; set; }
+    [MaxLength(300)] public string? Remarque { get; set; }
+    public DateTime CreeLe { get; set; }
+}
+
+public enum TypeIncident
+{
+    [Display(Name = "Blessure")] Blessure = 1,
+    [Display(Name = "Chute")] Chute = 2,
+    [Display(Name = "Morsure")] Morsure = 3,
+    [Display(Name = "Malaise ou fièvre")] Malaise = 4,
+    [Display(Name = "Comportement")] Comportement = 5,
+    [Display(Name = "Autre")] Autre = 99,
+}
+
+/// <summary>Incident ou accident survenu a la garderie, et quand le parent a ete avise / Incident and parent notice.</summary>
+public class Incident
+{
+    public int Id { get; set; }
+    public int EnfantId { get; set; }
+    public DateTime SurvenuLe { get; set; }
+    public TypeIncident Type { get; set; }
+    [MaxLength(2000)] public string Description { get; set; } = "";
+    [MaxLength(1000)] public string? Soins { get; set; }
+    [MaxLength(200)] public string? Temoins { get; set; }
+    public DateTime? ParentAviseLe { get; set; }
+    /// <summary>Comment le parent a ete avise (en personne, telephone, texto...) / How the parent was notified.</summary>
+    [MaxLength(200)] public string? ParentAviseComment { get; set; }
+    [MaxLength(200)] public string Par { get; set; } = "";
+    public DateTime CreeLe { get; set; }
 }
 
 /// <summary>

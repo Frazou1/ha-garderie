@@ -10,9 +10,9 @@ public static class Temps
     public static DateTime MaintenantLocal() => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Fuseau);
     public static DateOnly Aujourdhui() => DateOnly.FromDateTime(MaintenantLocal());
     public static DateTime VersLocal(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Fuseau);
+    public static DateTime VersUtc(DateTime local) => TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), Fuseau);
 }
 
-/// <summary>Une demi-case (matin ou apres-midi) a l'ecran / One half cell on screen.</summary>
 /// <summary>
 /// Demi-case : code affiche (enregistre, ou F propose les jours de fermeture) et suggestion pour le bouton
 /// « Mettre P » (P les jours prevus a l'horaire). Half cell: shown code and suggestion for the fill button.

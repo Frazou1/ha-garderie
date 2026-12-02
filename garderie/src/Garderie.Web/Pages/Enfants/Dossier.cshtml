@@ -329,6 +329,157 @@
         </div>
     </section>
 
+    <!-- Registre : medicaments donnes et incidents / Register: medication given and incidents -->
+    <section class="col-12" id="registre">
+        <div class="card">
+            <div class="card-header d-flex flex-wrap align-items-center gap-2">
+                <span class="me-auto">Registre (médicaments donnés et incidents)</span>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h3 class="h6 mb-0 me-auto">Fiche d'administration des médicaments</h3>
+                    <a class="btn btn-sm btn-doux" asp-page-handler="FicheAdministration" asp-route-id="@e.Id" target="_blank" rel="noopener">Fiche du ministère (PDF)</a>
+                </div>
+                @if (e.MedicamentsDonnes.Count == 0)
+                {
+                    <p class="small text-muted">Aucune dose inscrite.</p>
+                }
+                else
+                {
+                    <ul class="liste-docs mb-2">
+                        @foreach (var d in e.MedicamentsDonnes.OrderByDescending(x => x.DonneLe).Take(30))
+                        {
+                            <li class="doc">
+                                <div class="doc-texte">
+                                    <span class="doc-nom">@d.Medicament · @d.Dose</span>
+                                    <div class="doc-meta">@Temps.VersLocal(d.DonneLe).ToString("yyyy-MM-dd HH:mm") · @d.Par@(d.Remarque is null ? "" : " · " + d.Remarque)</div>
+                                </div>
+                                <form method="post" asp-page-handler="SupprimerDose" asp-route-id="@e.Id" class="confirmer" data-confirmer="Retirer cette ligne de la fiche ?">
+                                    <input type="hidden" name="doseId" value="@d.Id" />
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Retirer</button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                }
+                <details class="doc-ajout px-0">
+                    <summary>+ Inscrire une dose donnée</summary>
+                    <form method="post" asp-page-handler="Dose" asp-route-id="@e.Id" class="form-signature row g-2">
+                        <div class="col-md-5">
+                            <label class="form-label small mb-0" for="dose-med">Médicament ou produit</label>
+                            <input class="form-control form-control-sm" id="dose-med" name="medicament" list="meds-autorises" maxlength="200" required />
+                            <datalist id="meds-autorises">
+                                @foreach (var m in e.Medicaments) { <option value="@m.Nom">@m.Posologie</option> }
+                            </datalist>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-0" for="dose-dose">Dose administrée</label>
+                            <input class="form-control form-control-sm" id="dose-dose" name="dose" maxlength="100" placeholder="ex. 5 ml" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0" for="dose-quand">Date et heure</label>
+                            <input class="form-control form-control-sm" id="dose-quand" name="quand" type="datetime-local" value="@Temps.MaintenantLocal().ToString("yyyy-MM-ddTHH:mm")" required />
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small mb-0" for="dose-par">Personne qui l'a donné</label>
+                            <input class="form-control form-control-sm" id="dose-par" name="par" maxlength="200" value="@(await Model.NomRsgeAsync())" required />
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label small mb-0" for="dose-rem">Remarque (facultatif)</label>
+                            <input class="form-control form-control-sm" id="dose-rem" name="remarque" maxlength="300" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small mb-0">Signature</label>
+                            <canvas class="pad-signature" width="600" height="200" aria-label="Signez ici avec le doigt"></canvas>
+                            <input type="hidden" name="signature" class="valeur-signature" />
+                            <div class="d-flex gap-2 mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary effacer-signature">Effacer</button>
+                                <button type="submit" class="btn btn-sm btn-primary ms-auto">Inscrire la dose</button>
+                            </div>
+                        </div>
+                    </form>
+                </details>
+
+                <hr />
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h3 class="h6 mb-0 me-auto">Incidents et accidents</h3>
+                    <a class="btn btn-sm btn-doux" asp-page-handler="RegistreIncidents" asp-route-id="@e.Id" target="_blank" rel="noopener">Registre (PDF)</a>
+                </div>
+                @if (e.Incidents.Count == 0)
+                {
+                    <p class="small text-muted">Aucun incident inscrit.</p>
+                }
+                else
+                {
+                    <ul class="liste-docs mb-2">
+                        @foreach (var i in e.Incidents.OrderByDescending(x => x.SurvenuLe))
+                        {
+                            <li class="doc">
+                                <div class="doc-texte">
+                                    <span class="doc-nom">@Affichage.Nom(i.Type) · @Temps.VersLocal(i.SurvenuLe).ToString("yyyy-MM-dd HH:mm")</span>
+                                    <div class="doc-meta">@i.Description</div>
+                                    <div class="doc-meta">@(i.ParentAviseLe is { } a ? $"Parent avisé le {Temps.VersLocal(a):yyyy-MM-dd HH:mm}" + (i.ParentAviseComment is null ? "" : " · " + i.ParentAviseComment) : "Parent pas encore avisé")</div>
+                                </div>
+                                <details class="doc-menu">
+                                    <summary aria-label="Options de l'incident">⋯</summary>
+                                    <div class="doc-panneau">
+                                        <form method="post" asp-page-handler="IncidentAvise" asp-route-id="@e.Id" class="d-grid gap-1">
+                                            <input type="hidden" name="incidentId" value="@i.Id" />
+                                            <label class="small mb-0">Parent avisé le</label>
+                                            <input class="form-control form-control-sm" type="datetime-local" name="aviseLe" value="@(i.ParentAviseLe is { } b ? Temps.VersLocal(b).ToString("yyyy-MM-ddTHH:mm") : Temps.MaintenantLocal().ToString("yyyy-MM-ddTHH:mm"))" />
+                                            <input class="form-control form-control-sm" name="aviseComment" value="@i.ParentAviseComment" maxlength="200" placeholder="En personne, téléphone, texto…" />
+                                            <button class="btn btn-sm btn-primary" type="submit">Enregistrer</button>
+                                        </form>
+                                        <form method="post" asp-page-handler="SupprimerIncident" asp-route-id="@e.Id" class="confirmer" data-confirmer="Retirer cet incident du registre ?">
+                                            <input type="hidden" name="incidentId" value="@i.Id" />
+                                            <button class="btn btn-sm btn-outline-danger w-100" type="submit">Retirer</button>
+                                        </form>
+                                    </div>
+                                </details>
+                            </li>
+                        }
+                    </ul>
+                }
+                <details class="doc-ajout px-0">
+                    <summary>+ Inscrire un incident ou un accident</summary>
+                    <form method="post" asp-page-handler="Incident" asp-route-id="@e.Id" class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0" for="inc-quand">Date et heure</label>
+                            <input class="form-control form-control-sm" id="inc-quand" name="quand" type="datetime-local" value="@Temps.MaintenantLocal().ToString("yyyy-MM-ddTHH:mm")" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0" for="inc-type">Type</label>
+                            <select class="form-select form-select-sm" id="inc-type" name="type">
+                                @foreach (var t in Enum.GetValues<TypeIncident>()) { <option value="@t">@Affichage.Nom(t)</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0" for="inc-temoins">Témoins (facultatif)</label>
+                            <input class="form-control form-control-sm" id="inc-temoins" name="temoins" maxlength="200" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small mb-0" for="inc-desc">Ce qui s'est passé</label>
+                            <textarea class="form-control form-control-sm" id="inc-desc" name="description" rows="2" maxlength="2000" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small mb-0" for="inc-soins">Soins donnés (facultatif)</label>
+                            <textarea class="form-control form-control-sm" id="inc-soins" name="soins" rows="2" maxlength="1000"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0" for="inc-avise">Parent avisé le (facultatif)</label>
+                            <input class="form-control form-control-sm" id="inc-avise" name="aviseLe" type="datetime-local" />
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small mb-0" for="inc-comment">Comment</label>
+                            <input class="form-control form-control-sm" id="inc-comment" name="aviseComment" maxlength="200" placeholder="En personne, téléphone, texto…" />
+                        </div>
+                        <div class="col-12"><button class="btn btn-sm btn-primary" type="submit">Inscrire l'incident</button></div>
+                    </form>
+                </details>
+            </div>
+        </div>
+    </section>
+
     <!-- Documents : liste simple (nom, type et date), actions dans le menu « ⋯ » / Simple list, actions in a menu -->
     <section class="col-12">
         <div class="card">

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.28.0
+- Dossier de l'enfant → Registre :
+  - **Médicaments donnés** : médicament (parmi ceux autorisés, ou autre), dose, date et heure, nom et signature au
+    doigt de la personne qui l'a donné. Bouton « Fiche du ministère (PDF) » : la « Fiche d'administration des
+    médicaments, des produits naturels et de l'insectifuge » du ministère de la Famille, même mise en page (format
+    légal), remplie avec les doses et les signatures.
+  - **Incidents et accidents** : date et heure, type, ce qui s'est passé, soins donnés, témoins, et quand et comment
+    le parent a été avisé (modifiable après coup). Bouton « Registre (PDF) ».
+  - Tout est noté au journal ; la suppression d'un dossier efface aussi son registre.
+
 ## 0.27.0
 - Présences : plus de P rempli par défaut (risque d'oubli, demande du bureau coordonnateur). Les cases sont vides,
   sauf F les jours de fermeture. Le bouton « Mettre P dans les cases vides » (toute la semaine) ou « P partout »

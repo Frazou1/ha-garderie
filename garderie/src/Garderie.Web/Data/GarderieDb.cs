@@ -10,6 +10,8 @@ public class GarderieDb(DbContextOptions<GarderieDb> options) : DbContext(option
     public DbSet<Contact> Contacts => Set<Contact>();
     public DbSet<Allergie> Allergies => Set<Allergie>();
     public DbSet<MedicamentAutorise> Medicaments => Set<MedicamentAutorise>();
+    public DbSet<MedicamentDonne> MedicamentsDonnes => Set<MedicamentDonne>();
+    public DbSet<Incident> Incidents => Set<Incident>();
     public DbSet<HoraireType> Horaires => Set<HoraireType>();
     public DbSet<Document> Documents => Set<Document>();
     public DbSet<Presence> Presences => Set<Presence>();
@@ -32,6 +34,10 @@ public class GarderieDb(DbContextOptions<GarderieDb> options) : DbContext(option
         b.Entity<Enfant>().HasMany(e => e.Contacts).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Enfant>().HasMany(e => e.Allergies).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Enfant>().HasMany(e => e.Medicaments).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<Enfant>().HasMany(e => e.MedicamentsDonnes).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<Enfant>().HasMany(e => e.Incidents).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<MedicamentDonne>().HasIndex(x => new { x.EnfantId, x.DonneLe });
+        b.Entity<Incident>().HasIndex(x => new { x.EnfantId, x.SurvenuLe });
         b.Entity<Enfant>().HasMany(e => e.Horaires).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Enfant>().HasMany(e => e.Documents).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Enfant>().HasIndex(e => new { e.Nom, e.Prenom });

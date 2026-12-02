@@ -12,6 +12,9 @@ public class GarderieDb(DbContextOptions<GarderieDb> options) : DbContext(option
     public DbSet<MedicamentAutorise> Medicaments => Set<MedicamentAutorise>();
     public DbSet<MedicamentDonne> MedicamentsDonnes => Set<MedicamentDonne>();
     public DbSet<Incident> Incidents => Set<Incident>();
+    public DbSet<AutorisationSante> Autorisations => Set<AutorisationSante>();
+    public DbSet<PeseeEnfant> Pesees => Set<PeseeEnfant>();
+    public DbSet<LienAutorisation> LiensAutorisations => Set<LienAutorisation>();
     public DbSet<HoraireType> Horaires => Set<HoraireType>();
     public DbSet<Document> Documents => Set<Document>();
     public DbSet<Presence> Presences => Set<Presence>();
@@ -37,6 +40,11 @@ public class GarderieDb(DbContextOptions<GarderieDb> options) : DbContext(option
         b.Entity<Enfant>().HasMany(e => e.MedicamentsDonnes).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Enfant>().HasMany(e => e.Incidents).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<MedicamentDonne>().HasIndex(x => new { x.EnfantId, x.DonneLe });
+        b.Entity<Enfant>().HasMany(e => e.Autorisations).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<Enfant>().HasMany(e => e.Pesees).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<LienAutorisation>().HasOne(l => l.Enfant).WithMany().HasForeignKey(l => l.EnfantId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<LienAutorisation>().HasIndex(l => l.JetonHash).IsUnique();
+        b.Entity<PeseeEnfant>().Property(x => x.PoidsKg).HasPrecision(5, 1);
         b.Entity<Incident>().HasIndex(x => new { x.EnfantId, x.SurvenuLe });
         b.Entity<Enfant>().HasMany(e => e.Horaires).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Enfant>().HasMany(e => e.Documents).WithOne().HasForeignKey(x => x.EnfantId).OnDelete(DeleteBehavior.Cascade);

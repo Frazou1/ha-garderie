@@ -45,6 +45,55 @@ namespace Garderie.Web.Data.Migrations
                     b.ToTable("Allergies");
                 });
 
+            modelBuilder.Entity("Garderie.Web.Data.AutorisationSante", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Choix")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Duree")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EnfantId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("IpParent")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Marque")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NomParent")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SignatureFichier")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("SigneLe")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("SigneSurPlace")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnfantId");
+
+                    b.ToTable("Autorisations");
+                });
+
             modelBuilder.Entity("Garderie.Web.Data.Contact", b =>
                 {
                     b.Property<int>("Id")
@@ -579,6 +628,55 @@ namespace Garderie.Web.Data.Migrations
                     b.ToTable("Journal");
                 });
 
+            modelBuilder.Entity("Garderie.Web.Data.LienAutorisation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("AnnuleLe")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("But")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreeLe")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EnfantId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("EnvoyeA")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpireLe")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("JetonHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("SurPlace")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UtiliseLe")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnfantId");
+
+                    b.HasIndex("JetonHash")
+                        .IsUnique();
+
+                    b.ToTable("LiensAutorisations");
+                });
+
             modelBuilder.Entity("Garderie.Web.Data.LienContrat", b =>
                 {
                     b.Property<int>("Id")
@@ -1013,6 +1111,42 @@ namespace Garderie.Web.Data.Migrations
                     b.ToTable("Parents");
                 });
 
+            modelBuilder.Entity("Garderie.Web.Data.PeseeEnfant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreeLe")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EnfantId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Initiales")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PoidsKg")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnfantId");
+
+                    b.ToTable("Pesees");
+                });
+
             modelBuilder.Entity("Garderie.Web.Data.Presence", b =>
                 {
                     b.Property<int>("Id")
@@ -1124,6 +1258,15 @@ namespace Garderie.Web.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Garderie.Web.Data.AutorisationSante", b =>
+                {
+                    b.HasOne("Garderie.Web.Data.Enfant", null)
+                        .WithMany("Autorisations")
+                        .HasForeignKey("EnfantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Garderie.Web.Data.Contact", b =>
                 {
                     b.HasOne("Garderie.Web.Data.Enfant", null)
@@ -1201,6 +1344,17 @@ namespace Garderie.Web.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Garderie.Web.Data.LienAutorisation", b =>
+                {
+                    b.HasOne("Garderie.Web.Data.Enfant", "Enfant")
+                        .WithMany()
+                        .HasForeignKey("EnfantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Enfant");
+                });
+
             modelBuilder.Entity("Garderie.Web.Data.LienContrat", b =>
                 {
                     b.HasOne("Garderie.Web.Data.Contrat", "Contrat")
@@ -1260,6 +1414,15 @@ namespace Garderie.Web.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Garderie.Web.Data.PeseeEnfant", b =>
+                {
+                    b.HasOne("Garderie.Web.Data.Enfant", null)
+                        .WithMany("Pesees")
+                        .HasForeignKey("EnfantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Garderie.Web.Data.Presence", b =>
                 {
                     b.HasOne("Garderie.Web.Data.Enfant", "Enfant")
@@ -1285,6 +1448,8 @@ namespace Garderie.Web.Data.Migrations
                 {
                     b.Navigation("Allergies");
 
+                    b.Navigation("Autorisations");
+
                     b.Navigation("Contacts");
 
                     b.Navigation("Documents");
@@ -1298,6 +1463,8 @@ namespace Garderie.Web.Data.Migrations
                     b.Navigation("MedicamentsDonnes");
 
                     b.Navigation("Parents");
+
+                    b.Navigation("Pesees");
                 });
 
             modelBuilder.Entity("Garderie.Web.Data.LienSignature", b =>

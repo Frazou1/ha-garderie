@@ -40,6 +40,7 @@ builder.Services.AddScoped<FichesService>();
 builder.Services.AddScoped<ContratsService>();
 builder.Services.AddScoped<RelevesService>();
 builder.Services.AddSingleton<Courriels>();
+builder.Services.AddScoped<AutorisationsService>();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddDataProtection()

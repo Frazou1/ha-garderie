@@ -73,6 +73,9 @@ public sealed class GarderieOptions
     public string FichierLogo => Path.Combine(DataDir, "modeles", "logo");
     /// <summary>Video d'aide (MP4) de la page Aide / Help video (MP4).</summary>
     public string FichierVideoAide => Path.Combine(DataDir, "modeles", "aide.mp4");
+    /// <summary>Formulaires du ministere (jamais dans le depot) / Ministry forms (never in the repo).</summary>
+    public string FichierFo0647 => Path.Combine(DataDir, "modeles", "FO-0647.pdf");
+    public string FichierFo0646 => Path.Combine(DataDir, "modeles", "FO-0646.pdf");
     /// <summary>Feuille explicative remise aux parents (PDF) / Parent handout (PDF).</summary>
     public string FichierFeuilleParents => Path.Combine(DataDir, "modeles", "aide-parents.pdf");
 

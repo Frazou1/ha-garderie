@@ -51,6 +51,10 @@ else
                         {
                             <span class="badge text-bg-info">À venir</span>
                         }
+                        @if (e.Autorisations.Any(a => a.Type == TypeAutorisation.Acetaminophene) && Garderie.Web.Services.AutorisationsService.PoidsARevalider(e.Pesees, Temps.Aujourdhui()))
+                        {
+                            <span class="badge text-bg-warning">Poids à revalider</span>
+                        }
                         @if (e.Allergies.Any(a => a.Gravite == Gravite.Severe))
                         {
                             <span class="badge text-bg-danger">Allergie sévère</span>

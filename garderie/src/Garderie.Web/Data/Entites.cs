@@ -48,6 +48,8 @@ public class Enfant
     public List<MedicamentAutorise> Medicaments { get; set; } = new();
     public List<MedicamentDonne> MedicamentsDonnes { get; set; } = new();
     public List<Incident> Incidents { get; set; } = new();
+    public List<AutorisationSante> Autorisations { get; set; } = new();
+    public List<PeseeEnfant> Pesees { get; set; } = new();
     public List<HoraireType> Horaires { get; set; } = new();
     public List<Document> Documents { get; set; } = new();
 
@@ -153,6 +155,61 @@ public class MedicamentDonne
     [MaxLength(64)] public string? SignatureFichier { get; set; }
     [MaxLength(300)] public string? Remarque { get; set; }
     public DateTime CreeLe { get; set; }
+}
+
+public enum TypeAutorisation
+{
+    [Display(Name = "Acétaminophène (FO-0647)")] Acetaminophene = 1,
+    [Display(Name = "Insectifuge (FO-0646)")] Insectifuge = 2,
+}
+
+public enum ButAutorisation { Signature = 1, Poids = 2 }
+
+/// <summary>Autorisation signee par le parent (formulaire du ministere) / Parent-signed Ministry authorization.</summary>
+public class AutorisationSante
+{
+    public int Id { get; set; }
+    public int EnfantId { get; set; }
+    public TypeAutorisation Type { get; set; }
+    /// <summary>Acetaminophene : 1 = A (la garderie fournit), 2 = B (le parent fournit) / 1 = daycare supplies, 2 = parent supplies.</summary>
+    public int? Choix { get; set; }
+    [MaxLength(200)] public string? Marque { get; set; }
+    [MaxLength(200)] public string? Duree { get; set; }
+    [MaxLength(200)] public string NomParent { get; set; } = "";
+    [MaxLength(64)] public string? SignatureFichier { get; set; }
+    public DateTime SigneLe { get; set; }
+    public bool SigneSurPlace { get; set; }
+    [MaxLength(64)] public string? IpParent { get; set; }
+}
+
+/// <summary>Poids de l'enfant confirme par le parent (initiales), pour l'acetaminophene / Weight confirmed by the parent.</summary>
+public class PeseeEnfant
+{
+    public int Id { get; set; }
+    public int EnfantId { get; set; }
+    public decimal PoidsKg { get; set; }
+    public DateOnly Date { get; set; }
+    [MaxLength(10)] public string Initiales { get; set; } = "";
+    /// <summary>« en ligne » ou « sur place » / "online" or "on site".</summary>
+    [MaxLength(20)] public string Source { get; set; } = "";
+    public DateTime CreeLe { get; set; }
+}
+
+/// <summary>Lien envoye au parent pour signer une autorisation ou confirmer le poids / Link to sign or confirm weight.</summary>
+public class LienAutorisation
+{
+    public int Id { get; set; }
+    public int EnfantId { get; set; }
+    public Enfant Enfant { get; set; } = null!;
+    public TypeAutorisation Type { get; set; }
+    public ButAutorisation But { get; set; }
+    [MaxLength(64)] public string JetonHash { get; set; } = "";
+    public DateTime CreeLe { get; set; }
+    public DateTime ExpireLe { get; set; }
+    public DateTime? UtiliseLe { get; set; }
+    public DateTime? AnnuleLe { get; set; }
+    [MaxLength(200)] public string? EnvoyeA { get; set; }
+    public bool SurPlace { get; set; }
 }
 
 public enum TypeIncident

@@ -14,7 +14,7 @@ public class IndexModel(GarderieDb db) : PageModel
 
     public async Task OnGetAsync()
     {
-        var q = db.Enfants.AsNoTracking().Include(e => e.Allergies).AsQueryable();
+        var q = db.Enfants.AsNoTracking().Include(e => e.Allergies).Include(e => e.Autorisations).Include(e => e.Pesees).AsQueryable();
         if (!Tous) q = q.Where(e => e.DateFin == null || e.DateFin >= Aujourdhui);
         Enfants = await q.OrderBy(e => e.Prenom).ThenBy(e => e.Nom).ToListAsync();
     }

@@ -410,6 +410,36 @@ public class ParametresModel(GarderieDb db, Journal journal, GarderieOptions opt
         return RedirectToPage(null, null, "aide");
     }
 
+    public bool Fo0647Present => System.IO.File.Exists(options.FichierFo0647);
+    public bool Fo0646Present => System.IO.File.Exists(options.FichierFo0646);
+
+    /// <summary>Formulaires d'autorisation du ministere (FO-0647, FO-0646) / Ministry authorization forms.</summary>
+    public async Task<IActionResult> OnPostFormulaireSanteAsync(string? quel, IFormFile? fichier)
+    {
+        var type = quel == "fo0646" ? TypeAutorisation.Insectifuge : TypeAutorisation.Acetaminophene;
+        var nom = type == TypeAutorisation.Acetaminophene ? "FO-0647" : "FO-0646";
+        if (fichier is null || fichier.Length == 0 || fichier.Length > 5 * 1024 * 1024)
+        {
+            TempData["Erreur"] = $"Choisissez le PDF {nom} du ministère (5 Mo maximum).";
+            return RedirectToPage(null, null, "autorisations");
+        }
+        using var ms = new MemoryStream();
+        await fichier.CopyToAsync(ms);
+        var octets = ms.ToArray();
+        var manquants = DocumentsService.DetecterType(octets) == "application/pdf" ? AutorisationsService.Verifier(octets, type) : ["(pas un PDF)"];
+        if (manquants.Count > 0)
+        {
+            TempData["Erreur"] = $"Ce PDF n'est pas le formulaire {nom} remplissable du ministère (champs absents : {string.Join(", ", manquants.Take(4))}).";
+            return RedirectToPage(null, null, "autorisations");
+        }
+        var chemin = type == TypeAutorisation.Acetaminophene ? options.FichierFo0647 : options.FichierFo0646;
+        Directory.CreateDirectory(Path.GetDirectoryName(chemin)!);
+        await System.IO.File.WriteAllBytesAsync(chemin, octets);
+        await journal.NoterMaintenantAsync("parametres.formulaire_sante", details: nom);
+        TempData["Message"] = $"Formulaire {nom} enregistré.";
+        return RedirectToPage(null, null, "autorisations");
+    }
+
     public bool FeuilleParentsPresente => System.IO.File.Exists(options.FichierFeuilleParents);
 
     /// <summary>Feuille aux parents (PDF) offerte dans l'onglet Aide / Parent handout shown in the Aide tab.</summary>

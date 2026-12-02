@@ -66,6 +66,8 @@ public class DossierModel(GarderieDb db, Chiffreur chiffreur, Journal journal, D
             .Include(x => x.Medicaments)
             .Include(x => x.MedicamentsDonnes)
             .Include(x => x.Incidents)
+            .Include(x => x.Autorisations)
+            .Include(x => x.Pesees)
             .Include(x => x.Horaires)
             .Include(x => x.Documents)
             .FirstOrDefaultAsync(x => x.Id == Id);
@@ -357,6 +359,50 @@ public class DossierModel(GarderieDb db, Chiffreur chiffreur, Journal journal, D
             $"Registre des incidents - {e.NomComplet}.pdf", true);
     }
 
+    // --- Autorisations du ministere (acetaminophene, insectifuge) / Ministry authorizations ---
+
+    public async Task<IActionResult> OnPostAutorisationEnvoyerAsync(TypeAutorisation type, ButAutorisation but)
+    {
+        if (!await EnfantExisteAsync()) return NotFound();
+        var service = HttpContext.RequestServices.GetRequiredService<AutorisationsService>();
+        try
+        {
+            var a = await service.EnvoyerAsync(Id, type, but);
+            journal.Noter(but == ButAutorisation.Poids ? "autorisation.poids_envoye" : "autorisation.envoyee", "Enfant", Id, $"{type} → {a}");
+            await db.SaveChangesAsync();
+            TempData["Message"] = $"Lien envoyé à {a}.";
+        }
+        catch (InvalidOperationException ex) { TempData["Erreur"] = ex.Message; }
+        catch (Exception ex) { TempData["Erreur"] = $"L'envoi du courriel a échoué ({ex.GetType().Name})."; }
+        return RedirectToPage(null, null, new { id = Id }, "autorisations");
+    }
+
+    /// <summary>Le parent signe ou confirme le poids sur la tablette / Parent signs on the tablet.</summary>
+    public async Task<IActionResult> OnPostAutorisationSurPlaceAsync(TypeAutorisation type, ButAutorisation but)
+    {
+        if (!await EnfantExisteAsync()) return NotFound();
+        var service = HttpContext.RequestServices.GetRequiredService<AutorisationsService>();
+        var jeton = await service.CreerLienAsync(Id, type, but, null, surPlace: true);
+        journal.Noter("autorisation.sur_place", "Enfant", Id, $"{type} {but}");
+        await db.SaveChangesAsync();
+        return RedirectToPage("/Public/Autorisation", new { j = jeton });
+    }
+
+    /// <summary>Formulaire du ministere rempli (PDF) / Filled Ministry form.</summary>
+    public async Task<IActionResult> OnGetAutorisationPdfAsync(TypeAutorisation type)
+    {
+        if (!await EnfantExisteAsync()) return NotFound();
+        var service = HttpContext.RequestServices.GetRequiredService<AutorisationsService>();
+        if (await service.PdfAsync(Id, type) is not { } pdf)
+        {
+            TempData["Erreur"] = service.ModeleDisponible(type) ? "Aucune autorisation signée." : "Téléversez d'abord le formulaire du ministère dans Réglages.";
+            return RedirectToPage(null, null, new { id = Id }, "autorisations");
+        }
+        var e = await db.Enfants.AsNoTracking().FirstAsync(x => x.Id == Id);
+        await journal.NoterMaintenantAsync("autorisation.pdf", "Enfant", Id, type.ToString());
+        return this.Fichier(pdf, "application/pdf", $"{(type == TypeAutorisation.Acetaminophene ? "FO-0647 Acétaminophène" : "FO-0646 Insectifuge")} - {e.NomComplet}.pdf", true);
+    }
+
     // --- Parents ---
     public async Task<IActionResult> OnPostRetirerParentAsync(int parentId)
     {
@@ -438,6 +484,7 @@ public class DossierModel(GarderieDb db, Chiffreur chiffreur, Journal journal, D
         foreach (var f in await db.Fiches.Where(f => f.EnfantId == Id).Select(f => new { f.SignatureRsgeFichier, f.SignatureParentFichier }).ToListAsync())
             photos.AddRange([f.SignatureRsgeFichier, f.SignatureParentFichier]);
         photos.AddRange(await db.MedicamentsDonnes.Where(x => x.EnfantId == Id).Select(x => x.SignatureFichier).ToListAsync());
+        photos.AddRange(await db.Autorisations.Where(x => x.EnfantId == Id).Select(x => x.SignatureFichier).ToListAsync());
         foreach (var c in await db.Contrats.Where(c => c.EnfantId == Id).Select(c => new { c.SignatureParentFichier, c.SignatureRsgeFichier, c.SignatureResiliationFichier }).ToListAsync())
             photos.AddRange([c.SignatureParentFichier, c.SignatureRsgeFichier, c.SignatureResiliationFichier]);
         await using var tx = await db.Database.BeginTransactionAsync();

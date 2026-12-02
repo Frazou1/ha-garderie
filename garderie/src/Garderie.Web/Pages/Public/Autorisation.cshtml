@@ -1,0 +1,110 @@
+@page
+@model Garderie.Web.Pages.Public.AutorisationModel
+@{
+    Layout = "_LayoutPublic";
+    ViewData["Title"] = "Autorisation";
+    var nomGarderie = Model.Garderie?.NomGarderie ?? "Garderie";
+    var l = Model.Lien;
+    var aceta = l?.Type == TypeAutorisation.Acetaminophene;
+}
+@if (Model.Termine || Model.DejaUtilise)
+{
+    <div class="carte carte-publique mx-auto text-center">
+        <h1 class="h4">Merci !</h1>
+        <p class="mb-0">C'est enregistré. Vous pouvez fermer cette page.</p>
+        @if (l?.SurPlace == true && User.Identity?.IsAuthenticated == true)
+        {
+            <a class="btn btn-doux mt-3" asp-page="/Enfants/Dossier" asp-route-id="@l.EnfantId" asp-fragment="autorisations">Retour au dossier</a>
+        }
+    </div>
+}
+else if (l is null)
+{
+    <div class="carte carte-publique mx-auto">
+        <h1 class="h4">Lien invalide ou expiré</h1>
+        <p class="mb-0">Ce lien a déjà servi ou n'est plus valide. Demandez un nouveau lien à votre éducatrice.</p>
+    </div>
+}
+else
+{
+    var e = l.Enfant;
+    <div class="carte-publique mx-auto">
+        <p class="sous-titre mb-1">@nomGarderie</p>
+        <h1 class="h4 mb-3">@(l.But == ButAutorisation.Poids ? $"Poids de {e.Prenom}" : (aceta ? "Autorisation : acétaminophène en cas de fièvre" : "Autorisation : insectifuge"))</h1>
+        <div asp-validation-summary="ModelOnly" class="bulle bulle-erreur"></div>
+        <form method="post" asp-route-j="@Model.Jeton" class="form-signature">
+            @if (l.But == ButAutorisation.Poids)
+            {
+                <section class="carte">
+                    <p>Pour que l'éducatrice puisse donner de l'acétaminophène à @e.Prenom en cas de fièvre, son poids doit être confirmé au moins tous les 3 mois
+                        (protocole du ministère de la Famille, FO-0647).</p>
+                    @if (Model.Pesees.Count > 0)
+                    {
+                        <p class="small text-muted mb-2">Poids déjà inscrits : @string.Join(" · ", Model.Pesees.Select(p => $"{p.PoidsKg:0.0} kg le {p.Date:yyyy-MM-dd}"))</p>
+                    }
+                    <div class="row g-2">
+                        <div class="col-6"><label class="form-label" for="poids">Poids actuel (kg)</label>
+                            <input class="form-control" id="poids" name="poids" inputmode="decimal" placeholder="ex. 14,5" required /></div>
+                        <div class="col-6"><label class="form-label" for="initiales">Vos initiales</label>
+                            <input class="form-control" id="initiales" name="initiales" maxlength="10" required autocomplete="off" /></div>
+                    </div>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" name="atteste" value="true" id="atteste" required />
+                        <label class="form-check-label" for="atteste">Je confirme le poids de mon enfant.</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">Confirmer</button>
+                </section>
+            }
+            else
+            {
+                <section class="carte">
+                    @if (aceta)
+                    {
+                        <p class="small">L'acétaminophène est donné seulement pour faire baisser la fièvre, selon le protocole du ministère de la Famille (FO-0647),
+                            à la dose indiquée pour le poids de l'enfant. Vous n'êtes pas tenu d'y consentir. Déclarez toute allergie à l'acétaminophène à l'éducatrice.</p>
+                        <div class="form-check"><input class="form-check-input" type="radio" name="choix" value="1" id="choixA" checked />
+                            <label class="form-check-label" for="choixA"><strong>A.</strong> J'autorise la garderie à fournir et à donner l'acétaminophène de marque :</label></div>
+                        <div class="form-check mt-1"><input class="form-check-input" type="radio" name="choix" value="2" id="choixB" />
+                            <label class="form-check-label" for="choixB"><strong>B.</strong> Je fournirai moi-même l'acétaminophène de marque ci-dessous et j'autorise la garderie à le donner.</label></div>
+                        <label class="form-label mt-2" for="marque">Marque commerciale</label>
+                        <input class="form-control" id="marque" name="marque" maxlength="200" placeholder="ex. Tempra, Tylenol" required />
+                        <div class="row g-2 mt-1">
+                            <div class="col-6"><label class="form-label" for="poids">Poids de @e.Prenom (kg)</label>
+                                <input class="form-control" id="poids" name="poids" inputmode="decimal" placeholder="ex. 14,5" required /></div>
+                            <div class="col-6"><label class="form-label" for="initiales">Vos initiales</label>
+                                <input class="form-control" id="initiales" name="initiales" maxlength="10" required autocomplete="off" /></div>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="small">J'autorise l'éducatrice à appliquer sur mon enfant, conformément au protocole du ministère de la Famille (FO-0646),
+                            l'insectifuge de la marque suivante.</p>
+                        <label class="form-label" for="marque">Marque commerciale</label>
+                        <input class="form-control" id="marque" name="marque" maxlength="200" required />
+                    }
+                    <label class="form-label mt-2" for="duree">Durée de l'autorisation</label>
+                    <input class="form-control" id="duree" name="duree" maxlength="200" value="Toute la durée de la fréquentation" />
+                </section>
+                <section class="carte">
+                    <h2 class="h6">Votre signature</h2>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="atteste" value="true" id="atteste" required />
+                        <label class="form-check-label" for="atteste">J'autorise l'éducatrice selon le protocole du ministère de la Famille.</label>
+                    </div>
+                    <label class="form-label small mb-0" for="nom">Votre nom</label>
+                    <input class="form-control mb-2" id="nom" name="nom" value="@Model.Parent?.NomComplet" maxlength="200" required autocomplete="name" />
+                    <canvas class="pad-signature" width="600" height="200" aria-label="Signez ici avec le doigt"></canvas>
+                    <input type="hidden" name="signature" class="valeur-signature" />
+                    <input type="hidden" name="methode" class="methode-signature" value="dessin" />
+                    <div class="d-flex flex-wrap gap-2 mt-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-secondary effacer-signature">Effacer</button>
+                        <label class="btn btn-sm btn-outline-secondary mb-0">Importer une image
+                            <input type="file" accept="image/*" class="importer-signature" hidden />
+                        </label>
+                        <button type="submit" class="btn btn-primary btn-lg ms-auto">Signer</button>
+                    </div>
+                </section>
+            }
+        </form>
+    </div>
+}

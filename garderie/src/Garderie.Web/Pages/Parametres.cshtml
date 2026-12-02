@@ -165,6 +165,23 @@
     </div>
 </section>
 
+<section class="carte" id="autorisations">
+    <h2 class="h5">Autorisations du ministère (acétaminophène, insectifuge)</h2>
+    <p class="small text-muted">Téléversez les formulaires remplissables du ministère de la Famille : la plateforme les remplit avec la signature du parent
+        et les poids revalidés aux 3 mois. Ils restent dans les données du module.</p>
+    @foreach (var (quel, libelle, present) in new[] { ("fo0647", "FO-0647 — Acétaminophène", Model.Fo0647Present), ("fo0646", "FO-0646 — Insectifuge", Model.Fo0646Present) })
+    {
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="me-auto">@libelle <span class="badge @(present ? "text-bg-success" : "text-bg-warning")">@(present ? "téléversé" : "à téléverser")</span></span>
+            <form method="post" asp-page-handler="FormulaireSante" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                <input type="hidden" name="quel" value="@quel" />
+                <input type="file" name="fichier" accept="application/pdf" class="form-control form-control-sm w-auto" required aria-label="@libelle" />
+                <button type="submit" class="btn btn-sm btn-doux">Téléverser</button>
+            </form>
+        </div>
+    }
+</section>
+
 <section class="carte" id="aide">
     <h2 class="h5">Aide (vidéo et feuille aux parents)</h2>
     <p class="small text-muted">Montrée dans l'onglet « Aide ». MP4, 15 Mo maximum.</p>

@@ -329,6 +329,55 @@
         </div>
     </section>
 
+    <!-- Autorisations du ministere : acetaminophene (poids aux 3 mois) et insectifuge / Ministry authorizations -->
+    <section class="col-12" id="autorisations">
+        <div class="card">
+            <div class="card-header">Autorisations du parent (acétaminophène, insectifuge)</div>
+            <div class="card-body">
+                @foreach (var type in new[] { TypeAutorisation.Acetaminophene, TypeAutorisation.Insectifuge })
+                {
+                    var a = e.Autorisations.Where(x => x.Type == type).OrderByDescending(x => x.SigneLe).FirstOrDefault();
+                    var aceta = type == TypeAutorisation.Acetaminophene;
+                    var derniere = e.Pesees.OrderByDescending(x => x.Date).ThenByDescending(x => x.Id).FirstOrDefault();
+                    var aRevalider = aceta && a is not null && Garderie.Web.Services.AutorisationsService.PoidsARevalider(e.Pesees, Temps.Aujourdhui());
+                    <div class="d-flex flex-wrap align-items-center gap-2 py-2 @(aceta ? "border-bottom" : "")">
+                        <div class="me-auto">
+                            <div class="fw-bold">@Affichage.Nom(type)</div>
+                            <div class="small text-muted">
+                                @if (a is null) { <span>Pas encore signée</span> }
+                                else
+                                {
+                                    <span>Signée le @Temps.VersLocal(a.SigneLe).ToString("yyyy-MM-dd") par @a.NomParent@(a.Marque is null ? "" : " · " + a.Marque)</span>
+                                    @if (aceta && derniere is not null)
+                                    {
+                                        <span> · poids @derniere.PoidsKg.ToString("0.0") kg le @derniere.Date.ToString("yyyy-MM-dd") (@derniere.Initiales)</span>
+                                    }
+                                }
+                            </div>
+                            @if (aRevalider) { <span class="badge text-bg-warning">Poids à revalider (plus de 3 mois)</span> }
+                        </div>
+                        @{ var but = a is not null && aceta ? ButAutorisation.Poids : ButAutorisation.Signature; }
+                        @if (a is null || aceta)
+                        {
+                            <form method="post" asp-page-handler="AutorisationEnvoyer" asp-route-id="@e.Id">
+                                <input type="hidden" name="type" value="@type" /><input type="hidden" name="but" value="@but" />
+                                <button class="btn btn-sm @(aRevalider || a is null ? "btn-primary" : "btn-doux")" type="submit">@(but == ButAutorisation.Poids ? "Demander le poids au parent" : "Envoyer au parent pour signature")</button>
+                            </form>
+                            <form method="post" asp-page-handler="AutorisationSurPlace" asp-route-id="@e.Id">
+                                <input type="hidden" name="type" value="@type" /><input type="hidden" name="but" value="@but" />
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">@(but == ButAutorisation.Poids ? "Poids ici (tablette)" : "Faire signer ici")</button>
+                            </form>
+                        }
+                        @if (a is not null)
+                        {
+                            <a class="btn btn-sm btn-doux" asp-page-handler="AutorisationPdf" asp-route-id="@e.Id" asp-route-type="@type" target="_blank" rel="noopener">Formulaire (PDF)</a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
     <!-- Registre : medicaments donnes et incidents / Register: medication given and incidents -->
     <section class="col-12" id="registre">
         <div class="card">

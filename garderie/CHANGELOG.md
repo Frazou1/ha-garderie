@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.29.0
+- Autorisations du ministère signées par le parent, dans le dossier de l'enfant :
+  - **Acétaminophène (FO-0647)** : le parent choisit A (la garderie fournit) ou B (il fournit), la marque, la durée,
+    inscrit le **poids** et ses **initiales**, puis signe (par courriel ou sur la tablette). Aux 3 mois, « Demander
+    le poids au parent » : il confirme le poids avec ses initiales en quelques secondes. Badge « Poids à revalider »
+    dans le dossier et la liste des enfants après 3 mois.
+  - **Insectifuge (FO-0646)** : marque, durée, nom et signature du parent.
+  - Le vrai formulaire du ministère est rempli (cases, poids, dates, initiales, signature) et classé au dossier ;
+    bouton « Formulaire (PDF) ». Les formulaires se téléversent dans Réglages → Autorisations du ministère (ils ne
+    sont jamais dans le dépôt).
+
 ## 0.28.0
 - Dossier de l'enfant → Registre :
   - **Médicaments donnés** : médicament (parmi ceux autorisés, ou autre), dose, date et heure, nom et signature au

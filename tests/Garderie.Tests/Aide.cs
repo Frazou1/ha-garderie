@@ -42,6 +42,9 @@ public class AideTests(Appli appli) : IClassFixture<Appli>
         form.Add(f, "feuille", "feuille.pdf");
         await admin.PostAsync("/Parametres?handler=FeuilleParents", form);
         Assert.Contains("handler=Feuille", await admin.GetStringAsync("/Aide"));
+        var reglages = WebUtility.HtmlDecode(await admin.GetStringAsync("/Parametres"));
+        Assert.Contains("Téléversée", reglages);
+        Assert.Matches("data-present=\"True\"[^>]*handler=FeuilleParents", reglages);
         var r = await admin.GetAsync("/Aide?handler=Feuille");
         Assert.Equal("application/pdf", r.Content.Headers.ContentType?.MediaType);
         Assert.Contains("aide aux parents", Uri.UnescapeDataString(r.Content.Headers.ContentDisposition?.ToString() ?? ""));

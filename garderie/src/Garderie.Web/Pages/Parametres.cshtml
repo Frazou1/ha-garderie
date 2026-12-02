@@ -115,7 +115,7 @@
                 {
                     <a class="btn btn-sm btn-doux" asp-page-handler="ApercuRl24" asp-route-quel="@quel" target="_blank" rel="noopener">Aperçu</a>
                 }
-                <form method="post" asp-page-handler="FormulaireRl24" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                <form method="post" asp-page-handler="FormulaireRl24" data-present="@present" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
                     <input type="hidden" name="quel" value="@quel" />
                     <input type="file" name="fichier" accept="application/pdf,.pdf" class="form-control form-control-sm w-auto" required aria-label="@libelle" />
                     <button type="submit" class="btn btn-sm btn-doux">Téléverser</button>
@@ -145,14 +145,14 @@
 </section>
 
 <section class="carte" id="logo">
-    <h2 class="h5">Logo</h2>
+    <h2 class="h5">Logo @if (Model.LogoPresent) { <span class="badge text-bg-success">Téléversé</span> }</h2>
     <p class="small text-muted">Affiché en haut de l'application et des pages des parents, à la place du petit bateau. PNG ou JPG, idéalement carré.</p>
     <div class="d-flex flex-wrap gap-3 align-items-center">
         @if (Model.LogoPresent)
         {
             <img class="apercu-logo" src="@Url.Page("/Public/Logo", new { v = System.IO.File.GetLastWriteTimeUtc(Model.CheminLogo).Ticks })" alt="Logo actuel" />
         }
-        <form method="post" asp-page-handler="Logo" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+        <form method="post" asp-page-handler="Logo" data-present="@Model.LogoPresent" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
             <input type="file" name="logo" accept="image/png,image/jpeg" class="form-control w-auto" required aria-label="Logo" />
             <button type="submit" class="btn btn-doux">Téléverser</button>
         </form>
@@ -172,8 +172,8 @@
     @foreach (var (quel, libelle, present) in new[] { ("fo0647", "FO-0647 — Acétaminophène", Model.Fo0647Present), ("fo0646", "FO-0646 — Insectifuge", Model.Fo0646Present) })
     {
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <span class="me-auto">@libelle <span class="badge @(present ? "text-bg-success" : "text-bg-warning")">@(present ? "téléversé" : "à téléverser")</span></span>
-            <form method="post" asp-page-handler="FormulaireSante" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+            <span class="me-auto">@libelle <span class="badge @(present ? "text-bg-success" : "text-bg-warning")">@(present ? "Téléversé" : "À téléverser")</span></span>
+            <form method="post" asp-page-handler="FormulaireSante" data-present="@present" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
                 <input type="hidden" name="quel" value="@quel" />
                 <input type="file" name="fichier" accept="application/pdf" class="form-control form-control-sm w-auto" required aria-label="@libelle" />
                 <button type="submit" class="btn btn-sm btn-doux">Téléverser</button>
@@ -184,13 +184,13 @@
 
 <section class="carte" id="aide">
     <h2 class="h5">Aide (vidéo et feuille aux parents)</h2>
-    <p class="small text-muted">Montrée dans l'onglet « Aide ». MP4, 15 Mo maximum.</p>
+    <p class="small text-muted">Vidéo montrée dans l'onglet « Aide ». MP4, 15 Mo maximum. @if (Model.VideoAidePresente) { <span class="badge text-bg-success">Téléversée</span> }</p>
     <div class="d-flex flex-wrap gap-2 align-items-center">
         @if (Model.VideoAidePresente)
         {
             <a class="btn btn-outline-secondary" asp-page="/Aide">Voir</a>
         }
-        <form method="post" asp-page-handler="VideoAide" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+        <form method="post" asp-page-handler="VideoAide" data-present="@Model.VideoAidePresente" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
             <input type="file" name="video" accept="video/mp4" class="form-control w-auto" required aria-label="Vidéo d'aide" />
             <button type="submit" class="btn btn-doux">Téléverser</button>
         </form>
@@ -202,14 +202,14 @@
         }
     </div>
 
-    <h3 class="h6 mt-4">Feuille aux parents</h3>
+    <h3 class="h6 mt-4">Feuille aux parents @if (Model.FeuilleParentsPresente) { <span class="badge text-bg-success">Téléversée</span> }</h3>
     <p class="small text-muted">PDF qui explique aux parents les courriels qu'ils reçoivent. Offert dans l'onglet « Aide ».</p>
     <div class="d-flex flex-wrap gap-2 align-items-center">
         @if (Model.FeuilleParentsPresente)
         {
             <a class="btn btn-outline-secondary" asp-page="/Aide" asp-page-handler="Feuille" target="_blank">Voir</a>
         }
-        <form method="post" asp-page-handler="FeuilleParents" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+        <form method="post" asp-page-handler="FeuilleParents" data-present="@Model.FeuilleParentsPresente" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
             <input type="file" name="feuille" accept="application/pdf" class="form-control w-auto" required aria-label="Feuille aux parents" />
             <button type="submit" class="btn btn-doux">Téléverser</button>
         </form>
@@ -233,7 +233,7 @@
     {
         <p class="mb-2">Téléversez le PDF à remplir du ministère de la Famille (FO-0310), fourni par le bureau coordonnateur.</p>
     }
-    <form method="post" asp-page-handler="Modele" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+    <form method="post" asp-page-handler="Modele" data-present="@Model.ModeleDisponible" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
         <input type="file" name="modele" accept="application/pdf,.pdf" class="form-control w-auto" required aria-label="Formulaire FO-0310" />
         <button type="submit" class="btn btn-doux">Téléverser</button>
     </form>

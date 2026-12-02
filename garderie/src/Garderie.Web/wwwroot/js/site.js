@@ -35,6 +35,23 @@
         return "code-autre";
     }
 
+    // Reglages : un fichier deja televerse n'affiche pas « Aucun fichier choisi » ; bouton « Remplacer… » a la place
+    // Settings: an already uploaded file shows a "Replace…" button instead of an empty file picker
+    document.querySelectorAll("form[data-present=True], form[data-present=true]").forEach(function (f) {
+        f.hidden = true;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-sm btn-outline-secondary";
+        b.textContent = "Remplacer…";
+        b.addEventListener("click", function () {
+            f.hidden = false;
+            b.remove();
+            var input = f.querySelector("input[type=file]");
+            if (input) input.click();
+        });
+        f.insertAdjacentElement("afterend", b);
+    });
+
     // Presences : « Mettre P dans les cases vides » (semaine ou un enfant) ; rien n'est enregistre avant « Enregistrer »
     // Attendance: fill empty cells with the suggestion (week or one child); nothing saved before "Save"
     document.addEventListener("click", function (e) {

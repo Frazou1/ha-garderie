@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.0
+- Réglages : un fichier déjà téléversé (RL-24, RL-24.S, FO-0310, FO-0647, FO-0646, logo, vidéo, feuille aux parents)
+  affiche « Téléversé » et un bouton « Remplacer… », au lieu d'un sélecteur vide « Aucun fichier choisi » qui
+  laissait croire qu'il manquait.
+
 ## 0.29.0
 - Autorisations du ministère signées par le parent, dans le dossier de l'enfant :
   - **Acétaminophène (FO-0647)** : le parent choisit A (la garderie fournit) ou B (il fournit), la marque, la durée,

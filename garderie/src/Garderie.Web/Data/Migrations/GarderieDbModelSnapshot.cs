@@ -761,9 +761,15 @@ namespace Garderie.Web.Data.Migrations
                     b.Property<TimeOnly?>("HeureOuverture")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("LienContratJours")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("LienFacebook")
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("LienFicheHeures")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("NomBureauCoordonnateur")
                         .HasMaxLength(200)
@@ -834,6 +840,9 @@ namespace Garderie.Web.Data.Migrations
                     b.Property<string>("Rl24Ville")
                         .HasMaxLength(60)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("SignatureSurPlaceMinutes")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Telephone")
                         .HasMaxLength(30)

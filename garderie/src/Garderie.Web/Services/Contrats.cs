@@ -30,7 +30,6 @@ public sealed class SaisieParent
 /// </summary>
 public sealed class ContratsService(GarderieDb db, GarderieOptions options, DocumentsService documents, Chiffreur chiffreur, Courriels courriels)
 {
-    public static readonly TimeSpan DureeLien = TimeSpan.FromDays(14);
 
     /// <summary>PDF de la regie interne, genere des sections de Reglages / Internal rules PDF, generated.</summary>
     public async Task<byte[]> RegiePdfAsync() =>
@@ -230,10 +229,11 @@ public sealed class ContratsService(GarderieDb db, GarderieOptions options, Docu
                 && l.EnvoyeA == envoyeA && l.CreeLe > DateTime.UtcNow.AddMinutes(-2) && l.UtiliseLe == null && l.AnnuleLe == null))
             throw new EnvoiRecentException();
         var jeton = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var reglages = await db.Parametres.AsNoTracking().FirstOrDefaultAsync();
         db.LiensContrats.Add(new LienContrat
         {
             ContratId = c.Id, But = but, JetonHash = FichesService.Hacher(jeton), CreeLe = DateTime.UtcNow,
-            ExpireLe = DateTime.UtcNow + (surPlace ? TimeSpan.FromHours(1) : DureeLien), EnvoyeA = envoyeA, SurPlace = surPlace,
+            ExpireLe = DateTime.UtcNow + (surPlace ? Delais.SurPlace(reglages) : Delais.Contrat(reglages)), EnvoyeA = envoyeA, SurPlace = surPlace,
         });
         await db.SaveChangesAsync();
         return jeton;
@@ -288,7 +288,7 @@ public sealed class ContratsService(GarderieDb db, GarderieOptions options, Docu
         try
         {
             await courriels.EnvoyerAsync(courriel, sujet,
-                $"Bonjour {lien.Parent.Prenom},\n\n{intro} (lien personnel, valide 14 jours, une seule utilisation) :\n\n" +
+                $"Bonjour {lien.Parent.Prenom},\n\n{intro} (lien personnel, valide {Delais.TexteContrat(p)}, une seule utilisation) :\n\n" +
                 $"{UrlLien(jeton)}\n\n" +
                 (pieces is null ? "" : "La régie interne du service de garde est jointe à ce courriel ; elle est aussi accessible sur la page de signature.\n\n") +
                 Affichage.PiedFacebook(p) +

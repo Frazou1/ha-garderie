@@ -35,6 +35,26 @@
         return "code-autre";
     }
 
+    // Presences : « Mettre P dans les cases vides » (semaine ou un enfant) ; rien n'est enregistre avant « Enregistrer »
+    // Attendance: fill empty cells with the suggestion (week or one child); nothing saved before "Save"
+    document.addEventListener("click", function (e) {
+        var b = e.target instanceof Element ? e.target.closest(".remplir-p") : null;
+        if (!b) return;
+        var zone = b.getAttribute("data-portee") === "enfant" ? b.closest(".carte-presence") : b.closest("form");
+        if (!zone) return;
+        var n = 0;
+        zone.querySelectorAll("select.code").forEach(function (s) {
+            var v = s.getAttribute("data-suggestion") || "";
+            if (s.value !== "" || v === "") return;
+            s.value = v;
+            ["code-vide", "code-p", "code-a", "code-f", "code-r", "code-autre", "propose", "enregistre"].forEach(function (c) { s.classList.remove(c); });
+            s.classList.add(classeCode(v), "modifie");
+            n++;
+        });
+        if (b.getAttribute("data-portee") === "enfant") b.remove();
+        else b.textContent = n > 0 ? n + " case(s) remplie(s) : vérifiez, puis Enregistrez" : "Aucune case vide";
+    });
+
     document.addEventListener("change", function (e) {
         var el = e.target;
 

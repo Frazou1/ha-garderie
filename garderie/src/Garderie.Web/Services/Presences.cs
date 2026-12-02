@@ -13,7 +13,11 @@ public static class Temps
 }
 
 /// <summary>Une demi-case (matin ou apres-midi) a l'ecran / One half cell on screen.</summary>
-public sealed record CaseDemi(DemiJournee Demi, string Code, bool Enregistre);
+/// <summary>
+/// Demi-case : code affiche (enregistre, ou F propose les jours de fermeture) et suggestion pour le bouton
+/// « Mettre P » (P les jours prevus a l'horaire). Half cell: shown code and suggestion for the fill button.
+/// </summary>
+public sealed record CaseDemi(DemiJournee Demi, string Code, bool Enregistre, string Suggestion = "");
 
 /// <summary>Un jour : 2 demi-cases, ou rien si l'enfant n'est pas inscrit / One day: 2 half cells.</summary>
 public sealed record JourSemaine(DateOnly Date, bool Inscrit, CaseDemi Matin, CaseDemi Pm);
@@ -72,7 +76,7 @@ public sealed class PresencesService(GarderieDb db)
     {
         var jours = JoursOuvrables(jour);
         var (debut, fin) = (jours[0], jours[^1]);
-        var enfants = await db.Enfants.AsNoTracking()
+        var enfants = await db.Enfants.AsNoTracking().Include(e => e.Horaires)
             .Where(e => e.DateDebut <= fin && (e.DateFin == null || e.DateFin >= debut))
             .OrderBy(e => e.Prenom).ThenBy(e => e.Nom)
             .ToListAsync();
@@ -83,7 +87,14 @@ public sealed class PresencesService(GarderieDb db)
         CaseDemi Case(Enfant e, DateOnly d, DemiJournee demi)
         {
             var existante = presences.FirstOrDefault(x => x.EnfantId == e.Id && x.Date == d && x.Demi == demi);
-            return existante is not null ? new CaseDemi(demi, existante.Code, true) : new CaseDemi(demi, Proposer(d, demi, fermetures), false);
+            // Suggestion : P (ou F) si la demi-journee est prevue a l'horaire (sans horaire : lundi au vendredi)
+            // Suggestion: P (or F) when the half-day is in the schedule (no schedule: Monday to Friday)
+            var (m, pm) = e.Horaires.Count == 0 ? (true, true) : HorairePrevu(e.Horaires, d);
+            var suggestion = (demi == DemiJournee.Matin ? m : pm) ? Proposer(d, demi, fermetures) : "";
+            if (existante is not null) return new CaseDemi(demi, existante.Code, true, suggestion);
+            // Plus de P par defaut (risque d'oubli, bureau coordonnateur) : seules les fermetures sont proposees
+            // No default P any more (risk of omissions): only closures are suggested
+            return new CaseDemi(demi, suggestion.StartsWith('F') ? suggestion : "", false, suggestion);
         }
         return enfants.Select(e => new LigneSemaine(e, jours.Select(d => e.EstInscritLe(d)
             ? new JourSemaine(d, true, Case(e, d, DemiJournee.Matin), Case(e, d, DemiJournee.Pm))

@@ -31,16 +31,26 @@
 else
 {
     <form method="post" asp-route-semaine="@lundi.ToString("yyyy-MM-dd")">
-        @if (Model.AuMoinsUnPropose)
+        @if (Model.AuMoinsUnVide || Model.AuMoinsUnPropose)
         {
-            <p class="aide">Les cases en pointillé sont <strong>proposées</strong> (P, ou F les jours de fermeture).
-                Touchez une case pour la changer, puis <strong>Enregistrez</strong>.</p>
+            <div class="aide d-flex flex-wrap align-items-center gap-2">
+                <span class="me-auto">Remplissez chaque case (P présent, A absent…). Les jours de fermeture sont déjà à F, en pointillé.
+                    Vérifiez, puis <strong>Enregistrez</strong>.</span>
+                @if (Model.AuMoinsUnVide)
+                {
+                    <button type="button" class="btn btn-doux remplir-p" data-portee="semaine">Mettre P dans les cases vides</button>
+                }
+            </div>
         }
         @foreach (var l in Model.Lignes)
         {
             var e = l.Enfant;
             var photo = e.PhotoDocumentId is { } pid ? Url.Page("/Enfants/Dossier", "Document", new { id = e.Id, documentId = pid, apercu = true }) : null;
             <section class="carte carte-presence">
+                @if (!l.Verrouillee && l.Jours.Any(j => j.Inscrit && new[] { j.Matin, j.Pm }.Any(c => !c.Enregistre && c.Code == "" && c.Suggestion != "")))
+                {
+                    <button type="button" class="btn btn-sm btn-doux remplir-p remplir-enfant" data-portee="enfant" title="Mettre P dans les cases vides de @e.Prenom">P partout</button>
+                }
                 <a class="enfant-entete" asp-page="/Enfants/Dossier" asp-route-id="@e.Id">
                     <partial name="_Avatar" model="new Garderie.Web.Pages.Shared.AvatarVue(e.NomComplet, Affichage.Initiales(e.Prenom, e.Nom), e.Id, photo)" />
                     <span class="enfant-nom">@e.Prenom <span class="text-muted fw-normal">@e.Nom</span></span>
@@ -85,7 +95,7 @@ else
                                     <input type="hidden" name="codes[@i].EnfantId" value="@e.Id" />
                                     <input type="hidden" name="codes[@i].Date" value="@j.Date.ToString("yyyy-MM-dd")" />
                                     <input type="hidden" name="codes[@i].Demi" value="@d.Demi" />
-                                    <select name="codes[@i].Code" class="code @Affichage.ClasseCode(d.Code) @etat" aria-label="@e.Prenom, @Affichage.Jour(j.Date.DayOfWeek) @j.Date.Day, @demi">
+                                    <select name="codes[@i].Code" class="code @Affichage.ClasseCode(d.Code) @etat" data-suggestion="@d.Suggestion" aria-label="@e.Prenom, @Affichage.Jour(j.Date.DayOfWeek) @j.Date.Day, @demi">
                                         <option value="" selected="@(d.Code == "")">—</option>
                                         @foreach (var c in CodesPresence.Tous)
                                         {

@@ -24,7 +24,6 @@ public sealed class FichesService(GarderieDb db, GarderieOptions options, Docume
 {
     /// <summary>Periode de reference par defaut (semaines du 19 et du 26 octobre 2026) / Default reference period.</summary>
     public static readonly DateOnly AncreParDefaut = new(2026, 10, 19);
-    public static readonly TimeSpan DureeLien = TimeSpan.FromHours(72);
 
     // --- Periodes / Periods ---
 
@@ -191,10 +190,11 @@ public sealed class FichesService(GarderieDb db, GarderieOptions options, Docume
     public async Task<string> CreerLienAsync(IReadOnlyList<FicheAssiduite> fiches, string? envoyeA, bool surPlace)
     {
         var jeton = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var reglages = await db.Parametres.AsNoTracking().FirstOrDefaultAsync();
         var lien = new LienSignature
         {
             FicheId = fiches[0].Id, JetonHash = Hacher(jeton), CreeLe = DateTime.UtcNow,
-            ExpireLe = DateTime.UtcNow + (surPlace ? TimeSpan.FromHours(1) : DureeLien), EnvoyeA = envoyeA, SurPlace = surPlace,
+            ExpireLe = DateTime.UtcNow + (surPlace ? Delais.SurPlace(reglages) : Delais.Fiche(reglages)), EnvoyeA = envoyeA, SurPlace = surPlace,
         };
         foreach (var f in fiches) lien.Groupe.Add(new LienFiche { FicheId = f.Id });
         db.Liens.Add(lien);
@@ -289,7 +289,7 @@ public sealed class FichesService(GarderieDb db, GarderieOptions options, Docume
                 $"Bonjour {parent.Prenom},\n\n" +
                 $"{(plusieurs ? "Les fiches" : "La fiche")} d'assiduité de {prenoms} pour la période du {periode} " +
                 $"{(plusieurs ? "sont prêtes" : "est prête")}.\n" +
-                $"Vérifiez et signez ici (lien personnel, valide 72 heures, une seule utilisation" +
+                $"Vérifiez et signez ici (lien personnel, valide {Delais.TexteFiche(p)}, une seule utilisation" +
                 $"{(plusieurs ? ", une seule signature pour toutes les fiches" : "")}) :\n\n" +
                 $"{UrlLien(jeton)}\n\n" +
                 "Si un code vous semble inexact, utilisez « Signaler une erreur » sur la même page.\n\n" +

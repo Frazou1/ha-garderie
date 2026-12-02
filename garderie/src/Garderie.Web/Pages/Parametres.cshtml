@@ -69,6 +69,20 @@
             <input asp-for="Donnees.FichesPapierJusquau" type="date" class="form-control" />
             <div class="form-text">Les périodes qui finissent au plus tard ce jour-là sont indiquées « signées sur papier » : aucune fiche électronique.</div>
         </div>
+        <div class="col-12 small fw-bold mt-3">Liens envoyés aux parents</div>
+        <div class="col-md-4">
+            <label asp-for="Donnees.LienFicheHeures" class="form-label">Lien d'une fiche d'assiduité (heures)</label>
+            <input asp-for="Donnees.LienFicheHeures" type="number" min="1" max="720" class="form-control" placeholder="72" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Donnees.LienContratJours" class="form-label">Lien d'un contrat ou d'une résiliation (jours)</label>
+            <input asp-for="Donnees.LienContratJours" type="number" min="1" max="60" class="form-control" placeholder="14" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Donnees.SignatureSurPlaceMinutes" class="form-label">Signature sur la tablette (minutes)</label>
+            <input asp-for="Donnees.SignatureSurPlaceMinutes" type="number" min="5" max="1440" class="form-control" placeholder="60" />
+        </div>
+        <div class="col-12 form-text mt-0">Vide = valeur par défaut. S'applique aux prochains liens ; le délai est écrit dans le courriel envoyé.</div>
         <div class="col-md-3">
             <label asp-for="Donnees.HeureOuverture" class="form-label">Ouverture</label>
             <input asp-for="Donnees.HeureOuverture" type="time" class="form-control" />

@@ -1,5 +1,7 @@
 @page "{id:int}"
 @model Garderie.Web.Pages.Contrats.ContratModel
+@using Microsoft.EntityFrameworkCore
+@inject Garderie.Web.Data.GarderieDb Db
 @{
     var c = Model.Contrat;
     var e = c.Enfant;
@@ -20,7 +22,7 @@
 @if (TempData["Lien"] is string lien)
 {
     <div class="carte">
-        <p class="fw-bold mb-1">Lien à envoyer au parent (affiché une seule fois, valide 14 jours)</p>
+        <p class="fw-bold mb-1">Lien à envoyer au parent (affiché une seule fois, valide @Delais.TexteContrat(Db.Parametres.AsNoTracking().FirstOrDefault()))</p>
         <input class="form-control" readonly value="@lien" aria-label="Lien" />
     </div>
 }

@@ -222,6 +222,12 @@ public class Parametres
     public DateOnly? DebutPeriodes { get; set; }
     /// <summary>Fiches signees sur papier jusqu'a cette date (aucune fiche electronique avant) / Paper sheets up to this date.</summary>
     public DateOnly? FichesPapierJusquau { get; set; }
+    /// <summary>Validite du lien de signature d'une fiche (heures, defaut 72) / Sheet link validity (hours).</summary>
+    public int? LienFicheHeures { get; set; }
+    /// <summary>Validite du lien de signature d'un contrat (jours, defaut 14) / Contract link validity (days).</summary>
+    public int? LienContratJours { get; set; }
+    /// <summary>Duree d'une signature sur place, sur la tablette (minutes, defaut 60) / On-site signing window (minutes).</summary>
+    public int? SignatureSurPlaceMinutes { get; set; }
 
     // --- Contrat (entente de service), textes modifiables / Service agreement, editable texts ---
     [MaxLength(100)] public string? VilleSignature { get; set; }

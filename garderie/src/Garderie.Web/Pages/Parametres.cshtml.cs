@@ -144,6 +144,10 @@ public class ParametresModel(GarderieDb db, Journal journal, GarderieOptions opt
         p.HeureFermeture = Donnees.HeureFermeture;
         p.DebutPeriodes = Donnees.DebutPeriodes is { } d ? PresencesService.Lundi(d) : null;
         p.FichesPapierJusquau = Donnees.FichesPapierJusquau;
+        static int? Borne(int? v, int min, int max) => v is { } x ? Math.Clamp(x, min, max) : null;
+        p.LienFicheHeures = Borne(Donnees.LienFicheHeures, 1, 720);
+        p.LienContratJours = Borne(Donnees.LienContratJours, 1, 60);
+        p.SignatureSurPlaceMinutes = Borne(Donnees.SignatureSurPlaceMinutes, 5, 1440);
         journal.Noter("parametres.modifier");
         await db.SaveChangesAsync();
         TempData["Message"] = "Paramètres enregistrés.";

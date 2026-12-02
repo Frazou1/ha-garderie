@@ -54,9 +54,11 @@ public class SemaineEtPhotosTests(Appli appli) : IClassFixture<Appli>
         var html = await Client().GetStringAsync("/Presences?semaine=2026-03-04");
         Assert.Contains("2 au 6 mars 2026", html);
         var ligne = html[html.IndexOf($"value=\"{id}\"", StringComparison.Ordinal)..];
-        // Mardi, mercredi, vendredi = P propose (matin et PM) ; jeudi = F ; lundi : pas de case (pas encore inscrit)
-        Assert.Matches("value=\"2026-03-03\" />\\s*<input[^>]*value=\"Matin\" />\\s*<select[^>]*class=\"code code-p propose\"", ligne);
-        Assert.Matches("value=\"2026-03-03\" />\\s*<input[^>]*value=\"Pm\" />\\s*<select[^>]*class=\"code code-p propose\"", ligne);
+        // Mardi, mercredi, vendredi = case vide (plus de P par defaut), P en suggestion pour le bouton ;
+        // jeudi = F propose ; lundi : pas de case (pas encore inscrit)
+        Assert.Matches("value=\"2026-03-03\" />\\s*<input[^>]*value=\"Matin\" />\\s*<select[^>]*class=\"code code-vide\\s*\"[^>]*data-suggestion=\"P\"", ligne);
+        Assert.Matches("value=\"2026-03-03\" />\\s*<input[^>]*value=\"Pm\" />\\s*<select[^>]*class=\"code code-vide\\s*\"[^>]*data-suggestion=\"P\"", ligne);
+        Assert.Contains("Mettre P dans les cases vides", html);
         Assert.Matches("value=\"2026-03-05\" />\\s*<input[^>]*value=\"Pm\" />\\s*<select[^>]*class=\"code code-f propose\"", ligne);
         Assert.DoesNotContain("value=\"2026-03-02\"", ligne[..ligne.IndexOf("</section>", StringComparison.Ordinal)]);
     }

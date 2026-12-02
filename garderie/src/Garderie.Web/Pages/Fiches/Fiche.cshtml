@@ -1,6 +1,8 @@
 @page "{enfantId:int}"
 @model Garderie.Web.Pages.Fiches.FicheModel
 @using Garderie.Web.Pages.Shared
+@using Microsoft.EntityFrameworkCore
+@inject Garderie.Web.Data.GarderieDb Db
 @{
     var e = Model.Enfant;
     var f = Model.Fiche;
@@ -24,7 +26,7 @@
 @if (TempData["Lien"] is string lien)
 {
     <div class="carte">
-        <p class="fw-bold mb-1">Lien à envoyer au parent (affiché une seule fois, valide 72 heures)</p>
+        <p class="fw-bold mb-1">Lien à envoyer au parent (affiché une seule fois, valide @Delais.TexteFiche(Db.Parametres.AsNoTracking().FirstOrDefault()))</p>
         <input class="form-control" readonly value="@lien" aria-label="Lien de signature" />
     </div>
 }

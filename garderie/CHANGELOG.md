@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.27.0
+- Présences : plus de P rempli par défaut (risque d'oubli, demande du bureau coordonnateur). Les cases sont vides,
+  sauf F les jours de fermeture. Le bouton « Mettre P dans les cases vides » (toute la semaine) ou « P partout »
+  (un enfant) remplit les cases prévues à l'horaire ; on vérifie, puis on enregistre.
+- Réglages → Liens envoyés aux parents : durée du lien d'une fiche (heures, 72 par défaut), d'un contrat ou d'une
+  résiliation (jours, 14 par défaut) et de la signature sur la tablette (minutes, 60 par défaut). Le délai est écrit
+  dans le courriel envoyé.
+
 ## 0.26.0
 - Correction : un parent qui ouvrait le premier de deux courriels voyait « Lien invalide ». Chaque envoi partait
   parfois deux fois (double toucher), et un nouvel envoi annulait le lien précédent.

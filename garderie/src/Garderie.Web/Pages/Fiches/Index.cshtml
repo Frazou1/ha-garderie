@@ -117,10 +117,32 @@ else
                   data-confirmer="Envoyer @Model.Completes fiche(s) en PDF au bureau coordonnateur ?">
                 <label class="form-label" for="bc-courriel">Courriel du bureau coordonnateur</label>
                 <input class="form-control mb-2" type="email" id="bc-courriel" name="courriel" value="@Model.CourrielBc" maxlength="200" required autocomplete="email" />
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label" for="bc-repondre">Réponse à</label>
+                        <input class="form-control" type="email" id="bc-repondre" name="repondreA" value="@Model.RepondreABc" maxlength="200" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="bc-cc">Copie conforme (CC)</label>
+                        <input class="form-control" type="text" id="bc-cc" name="cc" value="@Model.CcBc" maxlength="400" placeholder="adresse, autre adresse" />
+                    </div>
+                </div>
                 <label class="form-label" for="bc-message">Message</label>
                 <textarea class="form-control mb-2" id="bc-message" name="message" rows="5" maxlength="4000">@Model.MessageBcParDefaut</textarea>
+                <div class="apercu-pieces mb-2">
+                    <div class="small fw-semibold mb-1">Pièces jointes (@Model.AJoindre.Count) — appuyez pour voir le PDF</div>
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var s in Model.AJoindre)
+                        {
+                            <li>
+                                <a asp-page="/Fiches/Fiche" asp-route-enfantId="@s.Enfant.Id" asp-route-debut="@Model.Debut.ToString("yyyy-MM-dd")"
+                                   asp-page-handler="Pdf" asp-route-afficher="true" target="_blank" rel="noopener">📄 @FichesService.NomPdf(s.Fiche!, s.Enfant)</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <span class="small text-muted">@Model.Completes PDF joint(s). L'adresse est gardée pour la prochaine fois.</span>
+                    <span class="small text-muted">Les adresses sont gardées pour la prochaine fois.</span>
                     <button type="submit" class="btn btn-primary ms-auto">Envoyer les fiches</button>
                 </div>
             </form>

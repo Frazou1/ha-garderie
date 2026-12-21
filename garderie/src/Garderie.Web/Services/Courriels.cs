@@ -16,7 +16,10 @@ public sealed class Courriels(GarderieOptions options, IServiceScopeFactory port
 {
     public bool EstConfigure => options.CourrielConfigure;
 
-    public async Task EnvoyerAsync(string destinataire, string sujet, string texte, IEnumerable<(string Nom, byte[] Contenu)>? piecesJointes = null)
+    /// <param name="repondreA">Adresse de reponse (sinon le courriel de la RSGE) / Reply-To (default: RSGE email).</param>
+    /// <param name="cc">Copies conformes / Carbon copies.</param>
+    public async Task EnvoyerAsync(string destinataire, string sujet, string texte, IEnumerable<(string Nom, byte[] Contenu)>? piecesJointes = null,
+        string? repondreA = null, IEnumerable<string>? cc = null)
     {
         var m = new MimeMessage();
         var expediteur = string.IsNullOrWhiteSpace(options.SmtpUtilisateur) ? "garderie@exemple.test" : options.SmtpUtilisateur;
@@ -24,7 +27,8 @@ public sealed class Courriels(GarderieOptions options, IServiceScopeFactory port
         m.To.Add(MailboxAddress.Parse(destinataire));
         // Les reponses des parents vont au courriel de la RSGE (Reglages), pas au compte d'envoi
         // Parents' replies go to the RSGE's email (Settings), not to the sending account
-        if (await CourrielRsgeAsync() is { } rsge && !rsge.Equals(expediteur, StringComparison.OrdinalIgnoreCase)
+        foreach (var c in cc ?? []) if (MailboxAddress.TryParse(c, out var copie)) m.Cc.Add(copie);
+        if (await (string.IsNullOrWhiteSpace(repondreA) ? CourrielRsgeAsync() : Task.FromResult<string?>(repondreA.Trim())) is { } rsge && !rsge.Equals(expediteur, StringComparison.OrdinalIgnoreCase)
             && MailboxAddress.TryParse(rsge, out var reponse))
             m.ReplyTo.Add(new MailboxAddress(options.SmtpNomExpediteur, reponse.Address));
         m.Subject = sujet;

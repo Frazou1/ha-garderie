@@ -322,6 +322,9 @@ public class Parametres
     [MaxLength(200)] public string? NomBureauCoordonnateur { get; set; }
     /// <summary>Courriel du bureau coordonnateur pour l'envoi des fiches d'assiduite / BC email for sending the sheets.</summary>
     [MaxLength(200)] public string? CourrielBureauCoordonnateur { get; set; }
+    /// <summary>Envoi au BC : adresse de reponse et copies (sinon le courriel de la RSGE) / BC send: reply-to and CC.</summary>
+    [MaxLength(200)] public string? CourrielBcRepondreA { get; set; }
+    [MaxLength(400)] public string? CourrielBcCc { get; set; }
     /// <summary>Groupe Facebook des parents (lien https) / Parents' Facebook group (https link).</summary>
     [MaxLength(300)] public string? LienFacebook { get; set; }
     public TimeOnly? HeureOuverture { get; set; }

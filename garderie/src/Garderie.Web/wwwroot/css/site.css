@@ -303,3 +303,7 @@ span.code.verrou { min-height: 2.5rem; opacity: .85; }
 }
 .sections-dossier a:hover, .sections-dossier a.actif { border-color: var(--corail); color: var(--corail-fonce); }
 #identite, #contrat, #parents, #contacts, #horaire, #sante, #autorisations, #registre, #documents { scroll-margin-top: 7.5rem; }
+
+/* Fiches : apercu des pieces jointes pour le BC / BC attachments preview */
+.apercu-pieces { background: var(--sable-pale); border-radius: var(--rayon); padding: .6rem .9rem; }
+.apercu-pieces a { text-decoration: none; }

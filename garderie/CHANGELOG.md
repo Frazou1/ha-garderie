@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.0
+- Envoi des fiches au bureau coordonnateur : cases « Réponse à » et « Copie conforme (CC) », remplies par défaut avec
+  le courriel de la RSGE (Réglages) puis gardées pour la prochaine fois.
+- Aperçu des pièces jointes sous le message : chaque fiche qui sera envoyée s'ouvre en PDF d'un clic.
+
 ## 0.32.0
 - Navigation simplifiée en 4 onglets : Quotidien (Présences, Fiches d'assiduité), Enfants, Administration (Contrats,
   Relevés 24, Fermetures) et Plus (Aide, Journal, Réglages). Les pages du groupe s'affichent en sous-onglets.

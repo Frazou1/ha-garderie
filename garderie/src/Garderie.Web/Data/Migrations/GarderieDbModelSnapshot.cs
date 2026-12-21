@@ -926,6 +926,14 @@ namespace Garderie.Web.Data.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CourrielBcCc")
+                        .HasMaxLength(400)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CourrielBcRepondreA")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("CourrielBureauCoordonnateur")
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");

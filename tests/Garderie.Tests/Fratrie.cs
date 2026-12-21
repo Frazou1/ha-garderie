@@ -132,17 +132,22 @@ public class FratrieTests(Appli appli) : IClassFixture<Appli>
 
         // Envoi au bureau coordonnateur : les 2 fiches signees en PDF, adresse memorisee / Send to the BC
         Assert.Contains("Envoyer au bureau coordonnateur", System.Net.WebUtility.HtmlDecode(html));
+        Assert.Equal(2, Regex.Matches(html, "afficher=true[^\"]*handler=Pdf|handler=Pdf[^\"]*afficher=true").Count);   // apercu des 2 PDF joints
         await admin.PostAsync(page + "&handler=EnvoyerBc", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = Jeton(html), ["courriel"] = "bc@exemple.test", ["message"] = "Bonjour BC, voici les fiches.",
+            ["repondreA"] = "rsge.reponse@exemple.test", ["cc"] = "rsge.copie@exemple.test",
         }));
         var aBc = Courriels().Single(t => t.Contains("\nTo: bc@exemple.test"));
         Assert.Equal(2, Regex.Matches(aBc, "Content-Type: application/pdf").Count);
         Assert.Contains("Bonjour BC", aBc);
+        Assert.Contains("Cc: rsge.copie@exemple.test", aBc);
+        Assert.Contains("rsge.reponse@exemple.test", Regex.Match(aBc, "Reply-To:[^\n]*").Value);
         Assert.Equal("bc@exemple.test", Db(db => db.Parametres.Single().CourrielBureauCoordonnateur));
         html = System.Net.WebUtility.HtmlDecode(await admin.GetStringAsync(page));
         Assert.Contains("Déjà envoyé le", html);
         Assert.Contains("value=\"bc@exemple.test\"", html);
+        Assert.Contains("value=\"rsge.copie@exemple.test\"", html);
         // Double clic : pas de 2e courriel / Double click: no second email
         await admin.PostAsync(page + "&handler=EnvoyerBc", new FormUrlEncodedContent(new Dictionary<string, string>
         {
